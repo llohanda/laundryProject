@@ -5,8 +5,16 @@ import { UiIcon } from '../art/UiIcons';
 import { GameFrame } from './GameFrame';
 import { LevelRoute } from './Level';
 import { LevelMap } from './LevelMap';
+import { DEBUG, debugUnlocked } from './debug';
 import { progressStore, unlockedLevels } from './progressStore';
 import { hrefFor, useRoute } from './router';
+import type { SaveData } from '../services/storage';
+
+/** Derived unlocks; debug mode also opens every level but the last (GDD 8, 17). */
+function openLevels(save: SaveData): Set<string> {
+  const open = unlockedLevels(content.levels, save);
+  return DEBUG ? debugUnlocked(content.levels, open) : open;
+}
 
 /** Logo, Play, and on first launch the one-line consent note (GDD 16.3, 17). */
 function Boot() {
@@ -32,7 +40,7 @@ function Boot() {
 /** 12 levels on one winding path; locked ones dimmed, best stars shown, any unlocked level replayable (GDD 17). */
 function LevelSelect() {
   const save = useStore(progressStore(), (p) => p.save);
-  const open = unlockedLevels(content.levels, save);
+  const open = openLevels(save);
   return (
     <main className="screen level-select">
       <div className="screen-head">
@@ -78,15 +86,28 @@ function Settings() {
         : <button type="button" className="button secondary" onClick={() => setConfirming(true)}>{t('settings.reset')}</button>}
       {!persisted && <p className="note">{t('settings.notSaved')}</p>}
       <p className="version">{t('settings.version', { v: __APP_VERSION__ })}</p>
+      {DEBUG && <DebugInfo />}
       <a className="back" href={hrefFor({ name: 'levels' })}>{t('nav.back')}</a>
     </main>
+  );
+}
+
+/** Debug only: who this browser is in the `runs` table, to filter your own runs out. */
+function DebugInfo() {
+  const save = useStore(progressStore(), (p) => p.save);
+  return (
+    <div className="debug-info">
+      <p>Debug mode: runs are not uploaded.</p>
+      <p>player_id <code>{save.playerId}</code></p>
+      <p>consent {save.consent}</p>
+    </div>
   );
 }
 
 /** A locked level's URL shows the level select instead (GDD 8). */
 function LevelOrSelect({ id }: { id: string }) {
   const save = useStore(progressStore(), (p) => p.save);
-  if (!unlockedLevels(content.levels, save).has(id)) return <LevelSelect />;
+  if (!openLevels(save).has(id)) return <LevelSelect />;
   return <LevelRoute key={id} id={id} />;
 }
 

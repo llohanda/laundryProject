@@ -5,6 +5,7 @@ import { baseId, evaluateLoad, zoneOf, type FillZone, type InstanceId, type Load
 import { ItemSprite } from '../art/ItemSprite';
 import { ui } from '../art/palette';
 import { Bag } from './Bag';
+import { DEBUG } from './debug';
 import { ItemButton, type DragBind } from './ItemButton';
 import { bagIds, canStart, drumLoad, type BagId, type LevelState } from './levelStore';
 
@@ -22,7 +23,7 @@ const RING_COLOR: Record<FillZone, string> = {
  * Ring around the drum showing dry fill (GDD 6.5). The zone comes from the engine's integer
  * thresholds; the arc length is display only. Ticks mark 70% and 90%.
  */
-function FillRing({ size, weight, dryBulk }: { size: number; weight: number; dryBulk: number }) {
+function FillRing({ size, weight, dryBulk, wetBulkTenths }: { size: number; weight: number; dryBulk: number; wetBulkTenths?: number }) {
   const r = size / 2 - 6;
   const c = 2 * Math.PI * r;
   const zone = zoneOf(weight, dryBulk);
@@ -41,6 +42,16 @@ function FillRing({ size, weight, dryBulk }: { size: number; weight: number; dry
         className="fill-arc"
       />
       <path d={`${tick(0.7)} ${tick(0.9)}`} stroke={ui.bg} strokeWidth="2.5" strokeLinecap="round" />
+      {wetBulkTenths !== undefined && (
+        // Debug only (GDD 17): wet bulk, which normally appears only in the jam payoff,
+        // as a thin stripe along the dry ring; red once it is past the drum (a jam).
+        <circle
+          cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="3"
+          stroke={wetBulkTenths > content.config.drumWetBulkTenths ? ui.ringOver : ui.sky}
+          strokeDasharray={`${Math.min(1, wetBulkTenths / content.config.drumWetBulkTenths) * c} ${c}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      )}
     </svg>
   );
 }
@@ -103,7 +114,11 @@ export function Washer({ s, spinning, liftedId, shaking, bind, onTap, onTapDrum,
         )}
         <div className="drum-wrap" style={{ width: SIZE, height: SIZE }}>
           {s.level.flags.showFillRing && (
-            <FillRing size={SIZE} weight={e?.weight ?? 0} dryBulk={e?.dryBulk ?? 0} />
+            <FillRing size={SIZE} weight={e?.weight ?? 0} dryBulk={e?.dryBulk ?? 0}
+              wetBulkTenths={DEBUG ? e?.wetBulkTenths ?? 0 : undefined} />
+          )}
+          {DEBUG && e && (
+            <span className="debug-wet" aria-hidden="true">wet {e.wetBulkTenths / 10}</span>
           )}
           <div
             className={`drum${overfull && !spinning ? ' overfull' : ''}`}

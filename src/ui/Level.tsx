@@ -15,6 +15,8 @@ import { CardModal, RulebookModal } from './Modals';
 import { Payoff } from './Payoff';
 import { abandonedRecord, finishedRecord, type RunMeta } from '../services/runRecord';
 import { analytics } from './analytics';
+import { DEBUG, readParOverrides, withPar } from './debug';
+import { DebugPanel } from './DebugPanel';
 import { progressStore } from './progressStore';
 import { hrefFor } from './router';
 import { Timer } from './Timer';
@@ -39,7 +41,8 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
   const progress = progressStore();
   const seenCards = useStore(progress, (p) => p.save.seenCards);
   const [store] = useState<LevelStore>(() => {
-    const level = content.levels.find((l) => l.id === levelId)!;
+    const base = content.levels.find((l) => l.id === levelId)!;
+    const level = DEBUG ? withPar(base, readParOverrides()[levelId]) : base;
     const p = progress.getState();
     const card = level.tutorialCard && !p.save.seenCards.includes(level.tutorialCard) ? level.tutorialCard : null;
     // Each attempt (including Retry, which mounts a new LevelPlay) is its own run (GDD 15).
@@ -59,11 +62,12 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
       onCardSeen: (cardId) => progress.getState().seeCard(cardId),
       onEnd: (payoff, events) => {
         progress.getState().recordRun(levelId, payoff);
-        void analytics().queue(finishedRecord(meta, events, payoff));
+        // Debug runs (Solve, par override) would skew the playtest data (GDD 17).
+        if (!DEBUG) void analytics().queue(finishedRecord(meta, events, payoff));
       },
       onAbandon: (events, loads) => {
         progress.getState().recordAbandon(levelId);
-        void analytics().queue(abandonedRecord(meta, events, loads));
+        if (!DEBUG) void analytics().queue(abandonedRecord(meta, events, loads));
       },
     });
   });
@@ -136,7 +140,7 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
   const selectedSize = s.selected ? spriteSize(content.itemsById[baseId(s.selected)]!.bulk) : 44;
 
   if (s.phase === 'payoff' && s.payoff) {
-    return <Payoff payoff={s.payoff} levelId={levelId} onRetry={onRetry} />;
+    return <Payoff payoff={s.payoff} levelId={levelId} onRetry={onRetry} debugPar={DEBUG ? s.level.par.seconds : undefined} />;
   }
 
   const spinning = s.phase === 'washing' ? s.loads.at(-1)! : null;
@@ -277,6 +281,7 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
 
       {s.phase === 'card' && s.card && <CardModal id={s.card} onDismiss={actions.dismissCard} />}
       {s.rulebookOpen && <RulebookModal seenCards={seenCards} onClose={() => actions.setRulebook(false)} />}
+      {DEBUG && <DebugPanel store={store} s={s} basePar={content.levels.find((l) => l.id === levelId)!.par.seconds} />}
     </main>
   );
 }

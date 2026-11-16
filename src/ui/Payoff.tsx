@@ -157,7 +157,10 @@ function JamScene({ items, load }: { items: [InstanceId, ItemOutcome][]; load: L
   );
 }
 
-export function Payoff({ payoff, levelId, onRetry }: { payoff: PayoffData; levelId: string; onRetry(): void }) {
+/** `debugPar` (debug mode only) shows the par the stars were scored against. */
+export function Payoff({ payoff, levelId, onRetry, debugPar }: {
+  payoff: PayoffData; levelId: string; onRetry(): void; debugPar?: number;
+}) {
   const level = content.levels.find((l) => l.id === levelId)!;
   const next = content.levels[content.levels.indexOf(level) + 1];
   const jam = payoff.outcome === 'jam';
@@ -204,6 +207,7 @@ export function Payoff({ payoff, levelId, onRetry }: { payoff: PayoffData; level
         <div className="after" style={{ animationDelay: `${starsAt + 2 * STAR_STEP_MS + STAR_MS}ms` }}>
           <div className="times">
             <span aria-label={t('payoff.time', { t: formatTime(payoff.totalTimeMs) })}>{formatTime(payoff.totalTimeMs)}</span>
+            {debugPar !== undefined && <span className="debug-par"> / par {formatTime(debugPar * 1000)} ({payoff.totalTimeMs} ms)</span>}
           </div>
           <div className="payoff-buttons">
             <button type="button" className="button" onClick={(e) => { e.stopPropagation(); onRetry(); }}>{t('payoff.retry')}</button>

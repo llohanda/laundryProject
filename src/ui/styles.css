@@ -1119,6 +1119,112 @@ body,
   text-align: center;
 }
 
+/* ---- debug mode (?debug=1, GDD 17): developer-only, plain on purpose ---- */
+.debug-toggle {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 90;
+  padding: 4px 8px;
+  border: 1px dashed var(--accent);
+  border-radius: 6px;
+  background: rgba(0, 43, 54, 0.85);
+  color: var(--accent);
+  font: 12px ui-monospace, monospace;
+}
+
+.debug-panel {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  z-index: 90;
+  max-height: 46%;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  background: rgba(0, 43, 54, 0.94);
+  color: var(--text);
+  font: 11px/1.4 ui-monospace, monospace;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.debug-panel button,
+.debug-panel input {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.debug-panel input {
+  width: 56px;
+  margin: 0 4px;
+}
+
+.debug-panel button:disabled {
+  opacity: 0.4;
+}
+
+.debug-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.debug-note {
+  margin: 6px 0;
+  color: var(--soft);
+}
+
+.debug-loads,
+.debug-loads ul {
+  margin: 0;
+  padding-left: 14px;
+}
+
+.debug-panel .ok { color: #859900; }
+.debug-panel .bad,
+.debug-panel .fatal { color: #dc322f; }
+.debug-panel .major { color: #e8743b; }
+.debug-panel .minor { color: #b58900; }
+
+.debug-wet {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--sky);
+  font: 11px ui-monospace, monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.debug-par,
+.debug-info {
+  font: 12px ui-monospace, monospace;
+  color: var(--soft);
+}
+
+.debug-info {
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.debug-info p {
+  margin: 2px 0;
+}
+
 /* First-launch consent note on Boot (GDD 16.3). */
 .consent {
   display: flex;

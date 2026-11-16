@@ -121,7 +121,7 @@ Two mesh bags sit beside the machine.
 
 - [ ] From the level select, tap the gear.
 - [ ] **Send anonymous gameplay data** has a tick box. Untick it, go back, come back: it stays unticked.
-- [ ] The version number at the bottom reads **0.2.0**.
+- [ ] The version number at the bottom reads **0.3.0** (or later).
 - [ ] **Reset progress** asks first; **Cancel** keeps everything, **Reset** locks everything but level 1 again.
 
 ---
