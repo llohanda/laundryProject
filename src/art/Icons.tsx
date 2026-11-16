@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { content } from '../content';
 import type { ItemOutcome } from '../engine';
 import { BagSprite, ItemSprite } from './ItemSprite';
-import { ui } from './palette';
+import { itemColors, ui } from './palette';
 
 function Item({ id, size = 44, outcome }: { id: string; size?: number; outcome?: ItemOutcome }) {
   return <ItemSprite def={content.itemsById[id]!} size={size} outcome={outcome} />;
@@ -69,7 +69,7 @@ function Swelling() {
     <svg width="220" height="100" viewBox="0 0 220 100" aria-hidden="true">
       {[{ x: 50, k: 1 }, { x: 170, k: 1.35 }].map(({ x, k }) => (
         <g key={x}>
-          <circle cx={x} cy="50" r="42" fill={ui.panel} stroke="#E8F3F2" strokeWidth="5" />
+          <circle cx={x} cy="50" r="42" fill={ui.panel} stroke={ui.bagFill} strokeWidth="5" />
           <g transform={`translate(${x} 54) scale(${k})`} fill="#BCD7F2" stroke={ui.outline} strokeWidth="1.5">
             <ellipse cx="-12" cy="4" rx="14" ry="10" />
             <ellipse cx="12" cy="6" rx="13" ry="9" />
@@ -100,7 +100,7 @@ export function RuleIcon({ name }: { name: string }) {
     case 'clean_clothes': return <Item id="tee_white" />;
     case 'sock': return <Item id="sock_white" />;
     case 'underwear': return <Item id="undies_white" />;
-    case 'bag': return <BagSprite size={44} filled={2} slots={6} contents={['#FFFFFF', '#FFFFFF']} />;
+    case 'bag': return <BagSprite size={44} filled={2} slots={6} contents={[itemColors.sock_white!.fill, itemColors.undies_white!.fill]} />;
     default: throw new Error(`unknown rulebook icon ${name}`);
   }
 }
@@ -120,7 +120,7 @@ export function CardIllustration({ id }: { id: string }) {
     case 't3_rags':
       return <span className="row"><Item id="rag_grey" size={56} /><Item id="rag_blue" size={44} /><Cross size={36} /><Item id="tee_white" size={56} /></span>;
     case 't4_bags':
-      return <span className="row"><Item id="sock_white" /><Item id="undies_white" /><Arrow /><BagSprite size={64} filled={2} slots={6} contents={['#FFFFFF', '#FFFFFF']} /></span>;
+      return <span className="row"><Item id="sock_white" /><Item id="undies_white" /><Arrow /><BagSprite size={64} filled={2} slots={6} contents={[itemColors.sock_white!.fill, itemColors.undies_white!.fill]} /></span>;
     default: throw new Error(`unknown card illustration ${id}`);
   }
 }

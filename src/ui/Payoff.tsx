@@ -1,5 +1,6 @@
 // Payoff scene (GDD 11). Every load is revealed at once on a clothesline (about 4 s,
-// skippable, not interactive). It is one timeline: the sun comes out first on a 3-star run,
+// skippable, not interactive). A 2- or 3-star run hangs out under a clear teal sky, anything
+// less under an overcast one. It is one timeline: the sun comes out first on a 3-star run,
 // the stars pop as the last garment lands, then the time and buttons fade in. A jam replaces
 // the whole scene: the jammed load's items balloon to their wet bulk and wedge the shuddering drum.
 import { useEffect, useState } from 'react';
@@ -35,7 +36,7 @@ function Star({ filled, i, at }: { filled: boolean; i: number; at: number }) {
       <path
         d="M12 2.5 L14.9 8.6 L21.5 9.3 L16.5 13.8 L17.9 20.4 L12 17 L6.1 20.4 L7.5 13.8 L2.5 9.3 L9.1 8.6 Z"
         fill={filled ? '#FFD45C' : 'none'}
-        stroke={ui.outline}
+        stroke="currentColor"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
@@ -173,9 +174,10 @@ export function Payoff({ payoff, levelId, onRetry }: { payoff: PayoffData; level
 
   const starts = lines.map((_, i) => lines.slice(0, i).reduce((n, l) => n + l.length, 0));
   const sunny = payoff.stars === 3;
+  const fair = payoff.stars >= 2;
 
   return (
-    <main className={`payoff${done ? ' done' : ''}${sunny ? ' sunny' : ''}`} onClick={() => setDone(true)}>
+    <main className={`payoff${done ? ' done' : ''}${fair ? ' fair' : ''}${sunny ? ' sunny' : ''}`} onClick={() => setDone(true)}>
       {sunny && (
         <svg className="sun" width="120" height="120" viewBox="-60 -60 120 120" aria-hidden="true">
           <g className="sun-rays" stroke="#FFC93C" strokeWidth="5" strokeLinecap="round">

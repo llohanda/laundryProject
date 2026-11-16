@@ -443,6 +443,7 @@ Results for all loads are revealed together after the last load, then a clothesl
 | `SMALL_LOOSE`, stretched | Item hangs long and wavy |
 | `JAM` | Drum shudders and stops. The payoff shows the **wet bulk**: items balloon and wedge the drum. Earlier loads are not shown; the jam is the whole scene. |
 | any fatal item | Subtle highlight ring around the ruined item, no text |
+| Sky | A 2- or 3-star run dries under a clear teal sky (`#26B3AE`); 0 or 1 star, or a jam, under an overcast grey one (`#657B83` fading to the panel color). |
 | Stars | One timeline with the clothesline: on a 3-star run the sun comes out first and keeps shining while the garments drop in, the stars pop as the last garment lands, then the total time and buttons fade in. Par is never shown. |
 
 Buttons: **Retry**, **Next** (if completed), **Level select**.
@@ -909,7 +910,7 @@ Per-level fail rate (0 stars), most common violations per level, time distributi
 | Screen | Contents |
 |---|---|
 | **Boot** | Logo, consent note on first launch, Play |
-| **Level select** | 12 levels in 4 blocks, locked ones dimmed, best stars shown, replay allowed |
+| **Level select** | One winding path, levels numbered 1 to 12 from the bottom up (ids stay `1-1` to `4-3` in content, routes and saves). The trail lights up as far as the player has unlocked; the next level to beat is larger, orange and pulses; locked levels are dimmed with a lock; best stars under each beaten level; the view opens centred on the next level; replay allowed |
 | **Card** | Modal, illustration and one sentence, "Got it" |
 | **Level** | Layout in 6.1 |
 | **Rulebook** | Modal with unlocked pages (swipe or tabs) |
@@ -924,26 +925,37 @@ Per-level fail rate (0 stars), most common violations per level, time distributi
 
 **Style:** Mini Metro-like: flat shapes, thin clean outlines, limited palette, minimal juice. Code-generated **SVG** components, one per silhouette: tee, shirt, hoodie, trousers, jeans, jacket, puffer, sock, underwear, towel, curtain, duvet, sheet set, rag, bag.
 
+The palette is inspired by Solarized Dark, not bound to it: colors are added or adjusted wherever contrast needs it. `src/art/palette.ts` and the CSS custom properties in `styles.css` hold the values.
+
 | Role | Color |
 |---|---|
-| Page background | Bright teal `#26B3AE` (no beige or yellowish undertone) |
-| Panels, machine, UI | Dark teal `#0B4F55` |
-| Accent (buttons) | Salmon pink `#FF8F85` |
-| Outlines | Deep teal `#073A40` |
-| Bleed pink (payoff only) | Magenta-pink `#E5338F` |
+| Page background | Deep blue-green `#002B36` |
+| Panels, top bar, cards' dark parts | `#073642` |
+| Muted (locked, borders) | `#586E75`, soft `#93A1A1` |
+| Text on dark | Cream `#FDF6E3` |
+| Paper (tutorial cards, rulebook, bag popover) | `#FDF6E3`, `#EEE8D5`, with dark text |
+| Accent (buttons, current level) | Orange `#E8743B` with dark text |
+| Unlocked level node | Cyan `#2AA198` with dark text |
+| Outlines | `#073642` |
+| Washer | Cream body, dark control strip and porthole rim |
+| Hamper and floor | Stay brown `#B98B5B` and tan `#D9C9A8` (a basket is brown) |
+| Fill ring zones | Light `#2AA198`, good `#859900`, tight `#B58900`, overfull `#DC322F` |
+| Payoff sky | Teal `#26B3AE` at 2 or 3 stars, overcast otherwise (Section 11) |
+| Bleed pink (payoff only) | Magenta `#D33682` |
 | Dye grey-blue (payoff) | `#7A8FA8` |
 | Smudge grey (payoff) | `#6E6E6E` at 60% |
-| Light clothes | White `#FFFFFF`, pastels, beige `#E9DCC6` (clothes only, never UI) |
+| Light clothes | Cream `#FDF6E3`, pastels, beige `#EEE8D5` |
+| Dark clothes | Black `#3A3D44`, navy `#1F5A96` |
 
-White items need outline plus a subtle shadow to read on teal. Dark items need a thicker outline and a lighter inner stroke.
+Every item has the same thin outline and a subtle shadow, so light and dark garments are drawn the same size. Dark items keep a lighter inner seam line.
 
-**Accessibility:** secondary non-color cue for light vs dark (outline weight), items are focusable buttons with accessible names (visually hidden), tap-to-assign everywhere, `prefers-reduced-motion` skips animations, all hit targets at least 44 px, contrast of UI text at least WCAG AA. Font: system sans-serif. Sound: none in this build.
+**Accessibility:** secondary non-color cue for light vs dark (light seam lines on dark items), items are focusable buttons with accessible names (visually hidden), tap-to-assign everywhere, `prefers-reduced-motion` skips animations, all hit targets at least 44 px, contrast of UI text at least WCAG AA. Font: system sans-serif. Sound: none in this build.
 
 ---
 
 ## 19. PWA and deployment
 
-- **Manifest:** `name` "laundry days", `short_name` "laundry days", `start_url` and `scope` relative to the base path, `display: standalone`, `orientation: portrait`, `background_color` `#0B4F55`, `theme_color` `#26B3AE`, icons 192, 512, and a 512 maskable. Generate icons from one SVG with a script (`scripts/make-icons.mjs`, using `sharp`).
+- **Manifest:** `name` "laundry days", `short_name` "laundry days", `start_url` and `scope` relative to the base path, `display: standalone`, `orientation: portrait`, `background_color` `#002B36`, `theme_color` `#073642`, icons 192, 512, and a 512 maskable. Generate icons from one SVG with a script (`scripts/make-icons.mjs`, using `sharp`).
 - **iOS:** `apple-touch-icon`, `apple-mobile-web-app-capable`, status bar style meta; remember iOS ignores `orientation`.
 - **Service worker:** Workbox precache of all build output, `navigateFallback: index.html`, `autoUpdate`. Verify the game loads with the network off after one visit.
 - **GitHub Pages deploy is part of M0** (so every later milestone can be checked on a real phone). Workflow `.github/workflows/deploy.yml`: on push to `main`, `npm ci`, `npm test`, `npm run build` with `VITE_BASE=/<repo>/`, then `actions/upload-pages-artifact` and `actions/deploy-pages` (permissions: `pages: write`, `id-token: write`). The Supabase variables are optional until M9; with them missing, uploading is simply disabled.

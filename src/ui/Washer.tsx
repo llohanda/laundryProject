@@ -34,13 +34,13 @@ function FillRing({ size, weight, dryBulk }: { size: number; weight: number; dry
   };
   return (
     <svg className={`fill-ring zone-${zone}`} width={size} height={size} aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#CBD5D9" strokeWidth="9" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={ui.ringTrack} strokeWidth="9" />
       <circle
         cx={size / 2} cy={size / 2} r={r} fill="none" stroke={RING_COLOR[zone]} strokeWidth="9"
         strokeDasharray={`${fill * c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`}
         className="fill-arc"
       />
-      <path d={`${tick(0.7)} ${tick(0.9)}`} stroke="#1B1E23" strokeWidth="2.5" strokeLinecap="round" />
+      <path d={`${tick(0.7)} ${tick(0.9)}`} stroke={ui.bg} strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }

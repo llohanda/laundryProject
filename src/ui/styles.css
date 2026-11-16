@@ -1,10 +1,15 @@
-/* Palette (GDD 18). Moves to src/art/palette.ts with the art pass in M7. */
+/* Palette (GDD 18), inspired by Solarized Dark; src/art/palette.ts holds the same values for the art. */
 :root {
-  --teal: #26b3ae;
-  --panel: #0b4f55;
-  --accent: #ff8f85;
-  --outline: #073a40;
-  --text-on-panel: #ffffff;
+  --bg: #002b36;
+  --panel: #073642;
+  --muted: #586e75;
+  --soft: #93a1a1;
+  --paper: #fdf6e3;
+  --paper-2: #eee8d5;
+  --sky: #26b3ae;
+  --accent: #e8743b;
+  --outline: #073642;
+  --text: #fdf6e3;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -42,7 +47,7 @@ body,
   aspect-ratio: 9 / 16;
   max-width: 100%;
   overflow: hidden;
-  background: var(--teal);
+  background: var(--bg);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -72,7 +77,7 @@ body,
     justify-content: center;
     gap: 16px;
     background: var(--panel);
-    color: var(--text-on-panel);
+    color: var(--text);
     font-size: 18px;
     text-align: center;
     padding: 24px;
@@ -82,7 +87,7 @@ body,
 .rotate-icon {
   width: 40px;
   height: 64px;
-  border: 4px solid var(--text-on-panel);
+  border: 4px solid var(--text);
   border-radius: 8px;
   transform: rotate(-90deg);
 }
@@ -95,7 +100,7 @@ body,
   align-items: center;
   gap: 16px;
   padding: 48px 24px;
-  color: var(--outline);
+  color: var(--text);
 }
 
 .boot {
@@ -112,8 +117,7 @@ body,
   font-size: 16px;
 }
 
-.button,
-.level-tile {
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -131,40 +135,156 @@ body,
   font-size: 20px;
 }
 
-.level-select section {
-  width: 100%;
-}
-
-.level-row {
-  display: flex;
-  gap: 12px;
-}
-
-.level-tile {
-  width: 72px;
-  height: 56px;
-  flex-direction: column;
-  gap: 2px;
-  background: var(--panel);
-  color: var(--text-on-panel);
-}
-
-.level-tile.locked {
-  opacity: 0.4;
-}
-
-.mini-stars {
-  display: inline-flex;
-  color: var(--text-on-panel);
-}
-
 .back {
   margin-top: auto;
-  color: var(--outline);
+  color: var(--text);
   font-weight: 700;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+}
+
+/* ---- level select: one winding path, level 1 at the bottom (GDD 17) ---- */
+.level-select {
+  padding: 32px 0 8px;
+  gap: 8px;
+}
+
+.level-select .screen-head {
+  padding: 0 24px;
+}
+
+.map {
+  flex: 1;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+.map::-webkit-scrollbar {
+  display: none;
+}
+
+.map-canvas {
+  position: relative;
+  width: 360px;
+}
+
+.map-path {
+  position: absolute;
+  inset: 0;
+}
+
+.road {
+  fill: none;
+  stroke: var(--panel);
+  stroke-width: 28;
+  stroke-linecap: round;
+}
+
+.trail {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 15;
+}
+
+.trail.walked {
+  stroke: var(--paper);
+}
+
+.map-nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.map-nodes li {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-node {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid var(--paper);
+  background: #2aa198;
+  color: var(--bg);
+  font-size: 26px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.map-node:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* The next level to beat is bigger, orange and beckons. */
+.map-node.current {
+  width: 74px;
+  height: 74px;
+  background: var(--accent);
+  font-size: 30px;
+}
+
+.map-node.current::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  animation: beckon 1.6s ease-out infinite;
+}
+
+@keyframes beckon {
+  from { opacity: 0.9; transform: scale(0.85); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+
+.map-node.locked {
+  background: var(--panel);
+  border-color: var(--muted);
+  color: var(--soft);
+  box-shadow: none;
+}
+
+.map-lock {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--muted);
+  color: var(--paper);
+}
+
+.map-stars {
+  position: absolute;
+  top: calc(50% + 33px);
+  display: inline-flex;
+  padding: 2px 5px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--paper);
 }
 
 /* ---- level screen (GDD 6.1: 48 + 256 + 180 + 156 = 640) ---- */
@@ -212,7 +332,7 @@ body,
   justify-content: space-between;
   padding: 0 4px;
   background: var(--panel);
-  color: var(--text-on-panel);
+  color: var(--text);
 }
 
 .icon-button {
@@ -258,7 +378,7 @@ body,
   position: absolute;
   inset: 4px 6px;
   border-radius: 14px;
-  background: linear-gradient(#ffffff, #eef2f3);
+  background: linear-gradient(var(--paper), var(--paper-2));
   border: 2px solid var(--outline);
   display: flex;
   flex-direction: column;
@@ -272,7 +392,7 @@ body,
   height: 48px;
   flex: none;
   border-radius: 10px;
-  background: #1b1e23;
+  background: var(--bg);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -283,8 +403,8 @@ body,
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #5a6068, #2b2f35);
-  border: 2px solid #8b929a;
+  background: radial-gradient(circle at 35% 30%, var(--muted), var(--panel));
+  border: 2px solid var(--soft);
   position: relative;
 }
 
@@ -296,7 +416,7 @@ body,
   width: 2px;
   height: 7px;
   margin-left: -1px;
-  background: #fff;
+  background: var(--paper);
   border-radius: 1px;
 }
 
@@ -313,8 +433,8 @@ body,
   flex: 1;
   height: 10px;
   border-radius: 3px;
-  background: #0d3b3a;
-  box-shadow: inset 0 0 0 1px #3a4047;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--muted);
 }
 
 .drum-wrap {
@@ -335,9 +455,9 @@ body,
 .drum {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #f4fbfc, #bfdde4);
-  border: 8px solid #1b1e23;
-  box-shadow: inset 0 0 0 3px #8b929a, 0 0 0 2px #8b929a;
+  background: radial-gradient(circle at 40% 35%, #f7f8f1, #bcd3cf);
+  border: 8px solid var(--bg);
+  box-shadow: inset 0 0 0 3px var(--soft), 0 0 0 2px var(--soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -347,7 +467,7 @@ body,
 .drum.overfull {
   /* The lid bulges: a load over 100% always jams (GDD 6.5, 7.4). */
   animation: bulge 900ms ease-in-out infinite alternate;
-  border-color: #5a1f22;
+  border-color: #7a1f1d;
 }
 
 @keyframes bulge {
@@ -394,7 +514,7 @@ body,
 .bag-slot-empty {
   width: 56px;
   height: 56px;
-  border: 2px dashed rgba(27, 30, 35, 0.3);
+  border: 2px dashed rgba(0, 43, 54, 0.3);
   border-radius: 12px;
 }
 
@@ -407,7 +527,7 @@ body,
   width: 24px;
   height: 24px;
   border-radius: 6px 6px 12px 12px;
-  background: var(--bag, #e8f3f2);
+  background: var(--bag, #eee8d5);
   border: 1.5px solid var(--outline);
 }
 
@@ -425,7 +545,7 @@ body,
   height: 44px;
   flex: none;
   border-radius: 22px;
-  border: 2px solid #fff;
+  border: 2px solid var(--paper);
   background: var(--accent);
   color: var(--outline);
   display: flex;
@@ -486,7 +606,7 @@ body,
 }
 
 .item.selected {
-  background: rgba(255, 143, 133, 0.55);
+  background: rgba(232, 116, 59, 0.45);
   box-shadow: 0 0 0 3px var(--accent);
 }
 
@@ -500,7 +620,7 @@ body,
 }
 
 .item-sprite {
-  filter: drop-shadow(0 1px 1px rgba(7, 58, 64, 0.35));
+  filter: drop-shadow(0 1px 1px rgba(0, 43, 54, 0.35));
   pointer-events: none;
 }
 
@@ -531,7 +651,14 @@ body,
   align-items: center;
   gap: 16px;
   padding: 24px 16px;
-  color: var(--outline);
+  /* Anything under 2 stars dries under an overcast sky; 2 and 3 stars keep the clear teal one. */
+  background: linear-gradient(#657b83, var(--panel) 75%);
+  color: var(--text);
+}
+
+.payoff.fair {
+  background: var(--sky);
+  color: #073a40;
 }
 
 /* The sun is part of the same timeline as the clothesline: it rises first and keeps shining. */
@@ -611,7 +738,8 @@ body,
 
 .button.secondary {
   background: var(--panel);
-  color: var(--text-on-panel);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--muted);
 }
 
 
@@ -621,7 +749,7 @@ body,
   position: absolute;
   inset: 0;
   z-index: 75;
-  background: rgba(7, 58, 64, 0.35);
+  background: rgba(0, 43, 54, 0.45);
 }
 
 .bag-popover {
@@ -632,7 +760,7 @@ body,
   padding: 12px;
   border-radius: 16px;
   border: 3px solid var(--outline);
-  background: #e8f3f2;
+  background: var(--paper-2);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -673,7 +801,7 @@ body,
   border-radius: 16px;
   border: 3px solid var(--outline);
   background: var(--panel);
-  box-shadow: 0 4px 0 rgba(7, 58, 64, 0.35);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
 }
 
 .pause-cover {
@@ -688,12 +816,12 @@ body,
   justify-content: center;
   border: 0;
   background: var(--panel);
-  color: var(--text-on-panel);
+  color: var(--text);
   cursor: pointer;
 }
 
 .icon-button.dark {
-  color: var(--outline);
+  color: var(--text);
 }
 
 .modal-backdrop {
@@ -704,14 +832,14 @@ body,
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(7, 58, 64, 0.55);
+  background: rgba(0, 43, 54, 0.65);
 }
 
 .modal {
   width: 100%;
   border-radius: 20px;
   border: 3px solid var(--outline);
-  background: var(--teal);
+  background: var(--paper);
   color: var(--outline);
   padding: 20px 16px;
   display: flex;
@@ -755,11 +883,12 @@ body,
 }
 
 .apart .group.light {
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1.5px rgba(0, 43, 54, 0.15);
 }
 
 .apart .group.dark {
-  background: rgba(7, 58, 64, 0.35);
+  background: var(--muted);
 }
 
 .apart .divider {
@@ -796,7 +925,7 @@ body,
 
 .tab.active {
   background: var(--panel);
-  color: var(--text-on-panel);
+  color: var(--text);
 }
 
 .tab-close {
@@ -857,7 +986,7 @@ body,
   right: -16px;
   top: 6px;
   height: 2px;
-  background: var(--outline);
+  background: currentColor;
   border-radius: 1px;
 }
 
@@ -1013,7 +1142,8 @@ body,
   .jam-item,
   .star,
   .fill-arc,
-  .timer {
+  .timer,
+  .map-node.current::after {
     animation: none;
     transition: none;
   }
