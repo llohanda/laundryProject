@@ -5,7 +5,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { LevelDef, RunResult } from '../engine';
 import {
   browserStorage, freshSave, loadSave, newPlayerId, writeSave,
-  type KeyValueStorage, type LevelProgress, type SaveData,
+  type Consent, type KeyValueStorage, type LevelProgress, type SaveData,
 } from '../services/storage';
 
 const NO_PROGRESS: LevelProgress = { bestStars: 0, bestTimeMs: null, attempts: 0, completed: false };
@@ -57,6 +57,7 @@ export interface ProgressState {
   recordRun(levelId: string, run: Pick<RunResult, 'stars' | 'completed' | 'totalTimeMs'>): void;
   recordAbandon(levelId: string): void;
   seeCard(cardId: string): void;
+  setConsent(consent: Consent): void;
   reset(): void;
 }
 
@@ -72,6 +73,7 @@ export function createProgressStore(storage: KeyValueStorage | null, newId: () =
       recordRun: (levelId, run) => commit(applyRun(get().save, levelId, run)),
       recordAbandon: (levelId) => commit(applyAbandon(get().save, levelId)),
       seeCard: (cardId) => commit(applyCardSeen(get().save, cardId)),
+      setConsent: (consent) => commit({ ...get().save, consent }),
       reset: () => commit(applyReset(get().save)),
     };
   });

@@ -13,6 +13,8 @@ import { Hamper } from './Hamper';
 import { bagIds, createLevelStore, type BagId, type LevelStore, type Place } from './levelStore';
 import { CardModal, RulebookModal } from './Modals';
 import { Payoff } from './Payoff';
+import { abandonedRecord, finishedRecord, type RunMeta } from '../services/runRecord';
+import { analytics } from './analytics';
 import { progressStore } from './progressStore';
 import { hrefFor } from './router';
 import { Timer } from './Timer';
@@ -40,6 +42,14 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
     const level = content.levels.find((l) => l.id === levelId)!;
     const p = progress.getState();
     const card = level.tutorialCard && !p.save.seenCards.includes(level.tutorialCard) ? level.tutorialCard : null;
+    // Each attempt (including Retry, which mounts a new LevelPlay) is its own run (GDD 15).
+    const meta: RunMeta = {
+      runId: crypto.randomUUID(),
+      playerId: p.save.playerId,
+      levelId,
+      startedAt: new Date().toISOString(),
+      gameVersion: __APP_VERSION__,
+    };
     return createLevelStore({
       level,
       defs: content.itemsById,
@@ -47,8 +57,14 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
       clock: () => performance.now(),
       card,
       onCardSeen: (cardId) => progress.getState().seeCard(cardId),
-      onEnd: (payoff) => progress.getState().recordRun(levelId, payoff),
-      onAbandon: () => progress.getState().recordAbandon(levelId),
+      onEnd: (payoff, events) => {
+        progress.getState().recordRun(levelId, payoff);
+        void analytics().queue(finishedRecord(meta, events, payoff));
+      },
+      onAbandon: (events, loads) => {
+        progress.getState().recordAbandon(levelId);
+        void analytics().queue(abandonedRecord(meta, events, loads));
+      },
     });
   });
   const s = useStore(store);

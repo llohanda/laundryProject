@@ -8,13 +8,23 @@ import { LevelMap } from './LevelMap';
 import { progressStore, unlockedLevels } from './progressStore';
 import { hrefFor, useRoute } from './router';
 
-// Boot gets the first-launch consent note in M9 (GDD 16.3).
-
+/** Logo, Play, and on first launch the one-line consent note (GDD 16.3, 17). */
 function Boot() {
+  const consent = useStore(progressStore(), (p) => p.save.consent);
+  const setConsent = useStore(progressStore(), (p) => p.setConsent);
   return (
     <main className="screen boot">
       <h1>{t('app.title')}</h1>
       <a className="button" href={hrefFor({ name: 'levels' })}>{t('boot.play')}</a>
+      {consent === 'unset' && (
+        <div className="consent" role="region" aria-label={t('settings.consent')}>
+          <p>{t('consent.text')}</p>
+          <div className="row">
+            <button type="button" className="button small" onClick={() => setConsent('yes')}>{t('consent.ok')}</button>
+            <button type="button" className="button small secondary" onClick={() => setConsent('no')}>{t('consent.no')}</button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
@@ -37,14 +47,20 @@ function LevelSelect() {
   );
 }
 
-/** Consent toggle arrives with the analytics upload in M9 (GDD 16.3). */
+/** Consent toggle, reset progress, version (GDD 16.3, 17). */
 function Settings() {
   const reset = useStore(progressStore(), (p) => p.reset);
   const persisted = useStore(progressStore(), (p) => p.persisted);
+  const consent = useStore(progressStore(), (p) => p.save.consent);
+  const setConsent = useStore(progressStore(), (p) => p.setConsent);
   const [confirming, setConfirming] = useState(false);
   return (
     <main className="screen settings">
       <h1>{t('settings.title')}</h1>
+      <label className="toggle">
+        <input type="checkbox" checked={consent === 'yes'} onChange={(e) => setConsent(e.target.checked ? 'yes' : 'no')} />
+        <span>{t('settings.consent')}</span>
+      </label>
       {confirming
         ? (
           <div className="confirm">

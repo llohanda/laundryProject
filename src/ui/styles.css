@@ -1119,6 +1119,44 @@ body,
   text-align: center;
 }
 
+/* First-launch consent note on Boot (GDD 16.3). */
+.consent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 300px;
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: center;
+  font-size: 14px;
+}
+
+.consent p {
+  margin: 0;
+}
+
+.button.small {
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+.settings .toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.settings .toggle input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
+}
+
 .settings .note,
 .settings .version {
   margin: 0;

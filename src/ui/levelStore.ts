@@ -73,8 +73,10 @@ export interface LevelStoreDeps {
   /** The level's tutorial card when the player has never seen it, else null. */
   card?: string | null;
   onCardSeen?(id: string): void;
-  onEnd?(payoff: Payoff): void;
-  onAbandon?(): void;
+  /** `events` is the full run, ending with `levelEnd` (GDD 15). */
+  onEnd?(payoff: Payoff, events: RunEvent[]): void;
+  /** `events` ends with `abandon`; `loads` is how many loads were washed. */
+  onAbandon?(events: RunEvent[], loads: number): void;
 }
 
 export type LevelStore = StoreApi<LevelState>;
@@ -137,7 +139,7 @@ export function createLevelStore(deps: LevelStoreDeps): LevelStore {
         .map((load, i) => consequencesFor(defs, load, level.seed, i, cfg, opts));
       const payoff: Payoff = { ...result, loads, consequences };
       set({ phase: 'payoff', pendingEnd: null, payoff });
-      deps.onEnd?.(payoff);
+      deps.onEnd?.(payoff, get().events);
     };
 
     // A card pauses the timer (GDD 9.1); the timer has not started yet, so this only holds it.
@@ -312,7 +314,7 @@ export function createLevelStore(deps: LevelStoreDeps): LevelStore {
         record({ t: timer.nowMs(), type: 'abandon' });
         timer.pause('ended');
         set({ phase: 'abandoned', selected: null, rulebookOpen: false, paused: false });
-        deps.onAbandon?.();
+        deps.onAbandon?.(get().events, s.loads.length);
       },
     };
   });
