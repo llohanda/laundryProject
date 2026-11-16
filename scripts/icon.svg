@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- App icon source (GDD 19). Full-bleed background; the machine stays inside the
+       maskable safe zone (a circle of radius 205 around the centre). -->
+  <rect width="512" height="512" fill="#002B36"/>
+  <!-- front-loader -->
+  <rect x="136" y="108" width="240" height="296" rx="34" fill="#FDF6E3"/>
+  <rect x="136" y="108" width="240" height="62" rx="34" fill="#EEE8D5"/>
+  <rect x="136" y="150" width="240" height="20" fill="#EEE8D5"/>
+  <circle cx="178" cy="139" r="11" fill="#073642"/>
+  <circle cx="212" cy="139" r="7" fill="#586E75"/>
+  <rect x="290" y="128" width="58" height="22" rx="11" fill="#E8743B"/>
+  <!-- porthole with the fill ring -->
+  <circle cx="256" cy="280" r="88" fill="#073642"/>
+  <circle cx="256" cy="280" r="78" fill="none" stroke="#D9D2BD" stroke-width="12"/>
+  <circle cx="256" cy="280" r="78" fill="none" stroke="#859900" stroke-width="12"
+          stroke-dasharray="392 491" stroke-linecap="round" transform="rotate(-90 256 280)"/>
+  <circle cx="256" cy="280" r="64" fill="#26B3AE"/>
+  <path d="M192 290 q16 -12 32 0 t32 0 t32 0 t32 0 V344 H192 Z" fill="#2AA198" opacity="0.7"/>
+  <!-- a tee tumbling in the water -->
+  <g transform="rotate(-14 256 280)">
+    <path d="M226 252 l18 -10 q12 10 24 0 l18 10 l12 22 l-16 8 l-6 -10 v42 h-44 v-42 l-6 10 l-16 -8 z"
+          fill="#E8743B" stroke="#073642" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+</svg>
