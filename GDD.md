@@ -334,7 +334,7 @@ The ring shows **dry** values only. Wet bulk is never shown during play; it appe
 
 **Wet items** are those that came out of the washer. They may go only to the **dryer** or the **rack** (or stay in the open washer). The hamper and floor refuse them (a short shake, as with a full bag).
 
-**Unloading.** A finished wash opens the washer door: its items and bags wait inside the porthole (as chips). The player takes them out **one by one**, by drag or tap-to-assign. A **closed bag** can be dragged into the dryer whole. **Opening a bag** (tap it with nothing selected, as in 6.3) unzips it and fans its contents out inside the open washer; from there each item moves on its own. An opened bag returns empty to its slot once it has nothing in it.
+**Unloading.** A finished wash opens the washer door: its items and bags wait inside the porthole (as chips). The player takes them out **one by one**, by drag or tap-to-assign. A **closed bag** can be dragged into the dryer whole. **Opening a bag** (tap it with nothing selected, as in 6.3) unzips it and shows its contents in the bag popover; the player takes items out **one at a time** (to the rack or the dryer). Whatever stays inside stays bagged, so a bag of socks can still go into the dryer closed after the beanie has been taken out. A bag returns empty to its slot once it has nothing in it. (M13 fix: an earlier draft fanned every item out at once, which would have left the socks loose in the dryer.)
 
 **Dryer.** Holds loose items and closed bags (at most 2, as in the washer). Items can go in and out freely until the dryer's **Start**. While it runs it accepts nothing. When it is done it stays closed until tapped (or until Finish); tapping it unloads it: dried items drop into the basket; if the run was **packed** (9.5) they come out **damp** and wait in the open dryer to be dried again (dryer or rack).
 
@@ -806,7 +806,7 @@ At level load the engine expands `items` into instances with ids `defId#n` (for 
 
 ### 12.6 Minimum-load proof
 
-`verify_gdd.py` runs a backtracking search over partitions for each multi-load level and confirms no valid (zero-violation, no-jam) partition exists with one fewer load. Small items are auto-bagged during this search. Minimum load counts: 1-1:2, 1-2:2, 1-3:2, 2-1:2, 2-2:3, 2-3:3, 3-1:2, 3-2:3, 3-3:4, 4-1:2, 4-2:3, 4-3:4. Winter (washes; hand-wash items auto-bagged like small items; draft, M13 re-proves): 5-1:2, 5-2:2, 5-3:2, 6-1:2, 6-2:2, 6-3:4.
+`verify_gdd.py` runs a backtracking search over partitions for each multi-load level and confirms no valid (zero-violation, no-jam) partition exists with one fewer load. Small items are auto-bagged during this search. Minimum load counts: 1-1:2, 1-2:2, 1-3:2, 2-1:2, 2-2:3, 2-3:3, 3-1:2, 3-2:3, 3-3:4, 4-1:2, 4-2:3, 4-3:4. Winter (washes; hand-wash items auto-bagged like small items; proved in M13): 5-1:2, 5-2:2, 5-3:2, 6-1:2, 6-2:2, 6-3:4.
 
 ### 12.7 Bag scarcity check
 
@@ -814,7 +814,7 @@ Par solutions use bags as: 4-1: 2, 4-2: 2, 4-3: 3 (reusable) or 2 (non-reusable 
 
 ### 12.8 Tutorial 5: Winter, dryer and rack (v0.4; `dryer: true`, `showFillRing: true`)
 
-**Status: hand-checked draft.** These tables were computed with a scratch copy of the reference model extended by Sections 7.7, 7.8 and 9.4 to 9.7. M13 moves that logic into `verify_gdd.py`, re-proves every claim, and regenerates the numbers; where they differ, the script wins and this section is updated.
+**Status: verified (M13).** `verify_gdd.py` implements Sections 7.7, 7.8 and 9.4 to 9.7 and proves every claim below: each wash count is minimal, each par plan has zero violations, every dryer run in it is a third full or less, the rack never holds more than 8 spots or 8 clips, each trap fires, and the par plan **played** at 0.7 s per action through `winter_replay` earns 3 stars. The script's numbers match these tables exactly.
 
 Columns: `Wet` = washer wet bulk; `Cost` = wash seconds. **Drying** lists the plan: the dryer run (its wet bulk, zone, slowest `dryTime`, and cost in seconds) and the rack. **Makespan** is the zero-decision schedule of 9.7; **No overlap** is the same plan done strictly one machine at a time (wash, dry, then the next wash).
 
@@ -1377,12 +1377,15 @@ Every item has the same thin outline and a subtle shadow, so light and dark garm
 | `hamperShuffle` | 2 | `shuffleIds` output for levels 1-1 and 4-1 |
 | `consequences` | 6 | `consequencesFor` equals the expected map (shape, tint, ruined, ballooned), including lost, stretched, tint precedence, and jam |
 | `noReuseAlternative43` | 1 | the 4-3 solution with 2 total bags evaluates with no violations |
-| `dryerRuns` (v0.4) | ~12 | `evaluateDryer`: wet bulk, zone, slowest, cost, damp, violations, illegal codes; includes the third-full and two-thirds boundaries (800/801, 1600/1601, 2400/2401) |
-| `dryerCosts` (v0.4) | ~8 | `dryerCostMs` for each `dryTime` and across the zone boundaries |
-| `washerWinter` (v0.4) | ~6 | hand-wash rules: loose sweater, bagged sweater, tights loose (two majors), leggings refused by a bag |
-| `rack` (v0.4) | ~6 | spots per item (0, 1, 2), capacity refusals, `RACK_WRINKLE` with and without a shake |
+| `washerWinter` (v0.4) | 6 | hand-wash rules: loose sweater, bagged sweater, tights loose (two majors), leggings refused by a bag, red flannel bleed, silk blouse bagged with socks |
+| `dryerRuns` (v0.4) | 12 | `evaluateDryer`: wet bulk, zone, slowest, cost, damp, violations, illegal codes (no-tumble loose and bagged, loose socks, heavy, exactly a third, packed, over full, three bags, empty) |
+| `dryerCosts` (v0.4) | 8 | `dryerCostMs` for each `dryTime` and across the zone boundaries |
+| `dryerZones` (v0.4) | 6 | `dryerZoneOf` at 800/801, 1600/1601, 2400/2401 |
+| `rackSpots` (v0.4) | 7 | spots per item: 0 (peg hanger), 1, 2 |
 | `winterPar` (v0.4) | 6 | `winterSchedule` makespan, peak spots and clips, and `parSeconds` for every winter level |
-| `winterRuns` (v0.4) | ~4 | full event lists (with `unload` / `finish` waits) and the `replay` result, including a fast-forward and a packed (damp) run |
+| `winterRuns` (v0.4) | 11 | full event lists (with `unload` / `finish` waits) and the `replay` result: every winter par plan played at 0.7 s per action (3 stars), four mistake runs (no-tumble loose and in an unopened bag, unshaken hangs), and an inline level whose packed dryer run comes out damp and is dried again. The `expect` objects hold outcome, stars, total time, washes, sorted violations, the dryer runs, and the per-item outcomes. |
+
+The reference replay (`winter_replay` in `verify_gdd.py`) also enforces the move rules of 6.6: wet items cannot go back to the hamper, floor or drum; the washer starts only when empty; a bag moves between the open washer and an idle dryer; rack and peg-hanger capacity; Finish only with nothing left to wash or dry and no packed run in progress.
 
 **Winter trap list** (illustrative; from 12.8 and 12.9):
 
