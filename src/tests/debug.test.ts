@@ -6,7 +6,7 @@ import { finishedRecord } from '../services/runRecord';
 import { freshSave } from '../services/storage';
 import { debugFromSearch, debugUnlocked, solve, withPar } from '../ui/debug';
 import { createLevelStore, type Payoff } from '../ui/levelStore';
-import { applyRun, unlockedLevels } from '../ui/progressStore';
+import { unlockedLevels } from '../ui/progressStore';
 
 const { itemsById: defs, config: cfg, levels } = content;
 const levelById = (id: string) => levels.find((l) => l.id === id)!;
@@ -34,17 +34,15 @@ describe('debug flag', () => {
 });
 
 describe('debug unlocks', () => {
-  it('opens every level except the last one', () => {
+  it('opens every level, the winter stage and the last level included', () => {
     const open = debugUnlocked(levels, unlockedLevels(levels, freshSave('p')));
-    expect(open.size).toBe(levels.length - 1);
-    expect(open.has(last.id)).toBe(false);
-    expect(open.has(levels[0]!.id)).toBe(true);
+    expect([...open]).toEqual(levels.map((l) => l.id));
+    expect(open.has(last.id)).toBe(true);
+    expect(open.has('5-1')).toBe(true);
   });
 
-  it('the last level still unlocks the normal way', () => {
-    const beforeLast = levels.at(-2)!;
-    const save = applyRun(freshSave('p'), beforeLast.id, { stars: 1, completed: true, totalTimeMs: 1 });
-    expect(debugUnlocked(levels, unlockedLevels(levels, save)).has(last.id)).toBe(true);
+  it('normal unlocks are unchanged outside debug mode', () => {
+    expect([...unlockedLevels(levels, freshSave('p'))]).toEqual(['1-1']);
   });
 });
 

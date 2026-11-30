@@ -8,15 +8,16 @@ import type { FloorPos, LevelState } from './levelStore';
 export const FLOOR_WIDTH = 360;
 export const FLOOR_HEIGHT = 180;
 
-/** Top-left for an item of `size` centred on `point`, kept inside the floor. */
-export function floorPosFor(point: { x: number; y: number }, size: number): FloorPos {
+/** Top-left for an item of `size` centred on `point`, kept inside the floor (winter floors are lower). */
+export function floorPosFor(point: { x: number; y: number }, size: number, height: number = FLOOR_HEIGHT): FloorPos {
   const hit = Math.max(44, size);
   const clamp = (v: number, max: number) => Math.round(Math.min(Math.max(v, 0), max));
-  return { x: clamp(point.x - hit / 2, FLOOR_WIDTH - hit), y: clamp(point.y - hit / 2, FLOOR_HEIGHT - hit) };
+  return { x: clamp(point.x - hit / 2, FLOOR_WIDTH - hit), y: clamp(point.y - hit / 2, height - hit) };
 }
 
 interface Props {
-  s: LevelState;
+  /** Only what the floor reads, so winter levels can pass their own state (GDD 6.6). */
+  s: Pick<LevelState, 'floorOrder' | 'floorPos' | 'selected'>;
   liftedId: InstanceId | null;
   bind: DragBind;
   onTap(id: InstanceId): void;

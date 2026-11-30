@@ -1292,3 +1292,258 @@ body,
     transition: none;
   }
 }
+
+/* ---- winter levels (GDD 6.6, 18): night palette, washer and dryer side by side, the rack ---- */
+.level.winter {
+  background: #0b1e33;
+}
+
+.level.winter .top-bar {
+  background: #10294a;
+}
+
+.finish {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border: 2px solid var(--paper);
+  border-radius: 18px;
+  background: #f2a81d;
+  color: var(--outline);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  animation: pop 250ms ease-out;
+}
+
+.winter-machines {
+  height: 252px;
+  flex: none;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 6px 0 52px;
+  background: #10294a;
+  border-top: 2px solid var(--outline);
+}
+
+.winter-machine {
+  width: 148px;
+  height: 240px;
+  border-radius: 14px;
+  border: 2px solid var(--outline);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+}
+
+.dryer-unit {
+  background: linear-gradient(#fbf2e2, #f0dcc0);
+}
+
+.winter-machine .control-strip {
+  height: 44px;
+  justify-content: center;
+  padding: 0 6px;
+}
+
+.winter-machine .start {
+  min-width: 96px;
+  height: 36px;
+}
+
+.dryer-start {
+  background: #f2a81d;
+}
+
+.porthole {
+  position: relative;
+  flex: none;
+}
+
+.porthole .drum {
+  border-width: 6px;
+}
+
+.dryer-drum {
+  background: radial-gradient(circle at 40% 35%, #fff7ea, #e9c99c);
+}
+
+.dryer-drum.packed {
+  animation: bulge 900ms ease-in-out infinite alternate;
+  border-color: #7a1f1d;
+}
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.drum-inner.tumbling {
+  animation: tumble 2.4s linear infinite;
+}
+
+@keyframes tumble {
+  to { transform: rotate(360deg); }
+}
+
+/* Chips sit at computed spots inside the round window (chipSpots). */
+.porthole-chips {
+  position: absolute;
+  inset: 0;
+}
+
+.porthole-chips.tumbling {
+  animation: tumble 2.4s linear infinite;
+}
+
+.winter-bag-slots {
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bag-slot-empty.small {
+  width: 44px;
+  height: 44px;
+  border-color: rgba(253, 246, 227, 0.25);
+}
+
+.item.wet {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(91, 164, 207, 0.55);
+}
+
+.item.wet.shaken {
+  box-shadow: inset 0 0 0 2px rgba(242, 168, 29, 0.8);
+}
+
+.drag-ghost.shaking {
+  animation: flap 180ms ease-in-out infinite alternate;
+}
+
+@keyframes flap {
+  from { transform: scale(1.1) rotate(-12deg); }
+  to { transform: scale(1.1) rotate(12deg); }
+}
+
+.rack {
+  height: 100px;
+  flex: none;
+  position: relative;
+  background: linear-gradient(#173a63, #10294a);
+  border-top: 2px solid var(--outline);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.rack.folded {
+  opacity: 0.35;
+}
+
+.rack-frame {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+}
+
+.rack-item {
+  position: absolute;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.rack-item .hanger {
+  width: 2px;
+  height: 6px;
+  background: #93a1a1;
+}
+
+.dry-bar {
+  align-self: flex-start;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 2px;
+  background: #f2a81d;
+}
+
+.peg-hanger {
+  position: absolute;
+  right: 4px;
+  top: 6px;
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.peg-hanger .pegs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 46px;
+  margin-top: -14px;
+}
+
+.dry-basket {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rack-spots {
+  position: absolute;
+  left: 8px;
+  bottom: 4px;
+  color: #93a1a1;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.level.winter .floor {
+  height: 72px;
+  background: #c9b892;
+}
+
+.level.winter .hamper {
+  height: 168px;
+}
+
+/* The winter stretch of the level path (GDD 17): night-blue ground with snow. */
+.map-node.winter {
+  background: #9fc3e6;
+  color: #0b1e33;
+}
+
+.map-node.winter.locked {
+  background: #3b5878;
+  color: #9fc3e6;
+}
+
+.map-snow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: linear-gradient(#0b1e33, rgba(11, 30, 51, 0));
+  pointer-events: none;
+}

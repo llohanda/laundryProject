@@ -1,5 +1,5 @@
 // Public engine API (GDD 13.2). Pure: no DOM, React, timers, Math.random or float comparisons.
-export { baseId, cycleCostMs, evaluateLoad, isJam, zoneOf, type EvalOptions } from './evaluate';
+export { baseId, cycleCostMs, defOf, evaluateLoad, isJam, zoneOf, type EvalOptions } from './evaluate';
 export { consequencesFor } from './consequences';
 export {
   dryerCostMs, dryerZoneOf, evaluateDryer, rackSpotsFor, slowestOf, winterParSeconds, winterSchedule,

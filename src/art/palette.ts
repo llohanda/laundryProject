@@ -64,4 +64,16 @@ export const itemColors: Record<string, ItemColors> = {
   undies_white: { fill: WHITE },
   undies_black: { fill: BLACK },
   undies_worn: { fill: '#5B5249' },
+  // v0.4 winter items
+  sport_tee_white: { fill: '#F7F9FB' },
+  sport_tee_black: { fill: '#2C2F36' },
+  fleece_navy: { fill: '#2A4F7E' },
+  leggings_black: { fill: '#25272C' },
+  beanie_navy: { fill: NAVY },
+  blouse_rayon: { fill: '#F3C9D9' },
+  flannel_red: { fill: '#C8372D', stripe: '#7A1F1A' },
+  sweater_wool_cream: { fill: '#F1E6CC' },
+  sweater_wool_grey: { fill: '#7D868C' },
+  blouse_silk: { fill: '#FBF4E2' },
+  tights_black: { fill: '#2A2B30' },
 };

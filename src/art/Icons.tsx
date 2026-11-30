@@ -26,6 +26,71 @@ function Cross({ size = 28 }: { size?: number }) {
   );
 }
 
+/** A small front-loading dryer whose window is a third full (GDD 10.1, card t5_dryer). */
+function ThirdDryer({ size = 56 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="5" y="3" width="38" height="42" rx="5" fill={ui.cream} stroke={ui.outline} strokeWidth="1.5" />
+      <rect x="5" y="3" width="38" height="8" rx="3" fill={ui.outline} />
+      <circle cx="35" cy="7" r="2" fill="#F2A81D" />
+      <circle cx="24" cy="28" r="12" fill="#0B1E33" stroke={ui.outline} strokeWidth="1.5" />
+      <clipPath id="third-dryer"><circle cx="24" cy="28" r="12" /></clipPath>
+      <rect x="12" y="32" width="24" height="9" fill="#5BA4CF" clipPath="url(#third-dryer)" />
+      <circle cx="24" cy="28" r="15" fill="none" stroke={ui.ringGood} strokeWidth="2.5" strokeDasharray="31.4 94.2" transform="rotate(90 24 28)" />
+    </svg>
+  );
+}
+
+/** The folding rack with two hangers (GDD 6.6). */
+function Rack({ size = 56 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+      <g fill="none" stroke={ui.outline} strokeWidth="2" strokeLinecap="round">
+        <path d="M6 44 L18 10 M42 44 L30 10 M14 10 L34 10 M10 24 L38 24" />
+      </g>
+      <path d="M17 24 L17 28 M31 24 L31 28" stroke={ui.outline} strokeWidth="1.5" />
+      <rect x="13" y="28" width="8" height="10" rx="1" fill="#2C2F36" stroke={ui.outline} strokeWidth="1" />
+      <rect x="27" y="28" width="8" height="10" rx="1" fill="#F3C9D9" stroke={ui.outline} strokeWidth="1" />
+    </svg>
+  );
+}
+
+/** A care-label tag drawn large for the rulebook and cards (GDD 5.4). */
+function CareLabel({ kind, size = 36 }: { kind: 'noTumble' | 'handWash'; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 13 12" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="12" height="11" rx="1.5" fill={ui.cream} stroke={ui.outline} strokeWidth="0.6" />
+      {kind === 'noTumble'
+        ? (
+          <g fill="none" stroke={ui.outline} strokeWidth="0.7">
+            <rect x="2.5" y="2" width="8" height="8" /><circle cx="6.5" cy="6" r="2.6" />
+            <path d="M1.5 1 L11.5 11 M11.5 1 L1.5 11" strokeWidth="0.9" />
+          </g>
+        )
+        : (
+          <g fill="none" stroke={ui.outline} strokeWidth="0.7" strokeLinejoin="round">
+            <path d="M2 5 L11 5 L9.5 10 L3.5 10 Z" /><path d="M5 5 L5 2.5 Q6.5 1 8 2.5 L8 5" />
+          </g>
+        )}
+    </svg>
+  );
+}
+
+/** A shirt being shaken out: motion arcs on both sides (card t5_shake). */
+function Shaking({ size = 64 }: { size?: number }) {
+  return (
+    <span className="row shaking-icon">
+      <svg width={size / 3} height={size} viewBox="0 0 16 48" aria-hidden="true">
+        <path d="M12 10 Q4 24 12 38 M6 14 Q0 24 6 34" fill="none" stroke={ui.outline} strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+      <Item id="shirt_white" size={size} />
+      <svg width={size / 3} height={size} viewBox="0 0 16 48" aria-hidden="true">
+        <path d="M4 10 Q12 24 4 38 M10 14 Q16 24 10 34" fill="none" stroke={ui.outline} strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
 function Arrow({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
@@ -101,6 +166,11 @@ export function RuleIcon({ name }: { name: string }) {
     case 'sock': return <Item id="sock_white" />;
     case 'underwear': return <Item id="undies_white" />;
     case 'bag': return <BagSprite size={44} filled={2} slots={6} contents={[itemColors.sock_white!.fill, itemColors.undies_white!.fill]} />;
+    case 'dryer_third': return <ThirdDryer size={44} />;
+    case 'label_no_tumble': return <CareLabel kind="noTumble" />;
+    case 'label_hand_wash': return <CareLabel kind="handWash" />;
+    case 'rack': return <Rack size={44} />;
+    case 'shake': return <Shaking size={40} />;
     default: throw new Error(`unknown rulebook icon ${name}`);
   }
 }
@@ -121,6 +191,14 @@ export function CardIllustration({ id }: { id: string }) {
       return <span className="row"><Item id="rag_grey" size={56} /><Item id="rag_blue" size={44} /><Cross size={36} /><Item id="tee_white" size={56} /></span>;
     case 't4_bags':
       return <span className="row"><Item id="sock_white" /><Item id="undies_white" /><Arrow /><BagSprite size={64} filled={2} slots={6} contents={[itemColors.sock_white!.fill, itemColors.undies_white!.fill]} /></span>;
+    case 't5_dryer':
+      return <span className="row"><Item id="towel_navy" size={40} /><Item id="tee_white" size={36} /><Arrow /><ThirdDryer size={72} /></span>;
+    case 't5_rack':
+      return <span className="row"><CareLabel kind="noTumble" size={40} /><Item id="leggings_black" size={52} /><Arrow /><Rack size={64} /></span>;
+    case 't5_shake':
+      return <Shaking size={64} />;
+    case 't6_handwash':
+      return <span className="row"><CareLabel kind="handWash" size={40} /><Item id="sweater_wool_cream" size={52} /><Arrow /><BagSprite size={64} filled={6} slots={6} contents={Array<string>(6).fill(itemColors.sweater_wool_cream!.fill)} /></span>;
     default: throw new Error(`unknown card illustration ${id}`);
   }
 }

@@ -1,4 +1,4 @@
-// Level select as one winding path (GDD 17): levels are numbered 1 to 12 from the bottom up,
+// Level select as one winding path (GDD 17): levels are numbered 1 to 18 from the bottom up,
 // linked by a dotted trail that lights up as far as the player has unlocked. Level ids stay
 // "tutorial-index" internally (routes, saves, content); only the shown number is continuous.
 import { useLayoutEffect, useRef } from 'react';
@@ -62,8 +62,7 @@ function Lock() {
 }
 
 export function LevelMap({ save, open }: { save: SaveData; open: Set<string> }) {
-  // TODO(M15): winter levels (5-1 to 6-3) join the map once the dryer UI exists.
-  const levels: LevelDef[] = content.levels.filter((l) => !l.flags.dryer);
+  const levels: LevelDef[] = content.levels;
   const { height, points } = spots(levels.length);
   const paths = segments(points);
   // The next level to beat pulses; with everything beaten, the view rests on the last level.
@@ -77,9 +76,31 @@ export function LevelMap({ save, open }: { save: SaveData; open: Set<string> }) 
     // Only on arrival; the player scrolls freely afterwards.
   }, []);
 
+  // The winter stretch (levels 13 to 18): night sky with snow above the first winter level (GDD 17).
+  const firstWinter = levels.findIndex((l) => l.tutorial >= 5);
+  const snowTo = firstWinter >= 0 ? points[firstWinter]!.y + STEP / 2 : 0;
+
   return (
     <div className="map" ref={scroller}>
       <div className="map-canvas" style={{ height }}>
+        {firstWinter >= 0 && (
+          <svg className="map-snow" width={WIDTH} height={snowTo} style={{ top: 0, height: snowTo }} aria-hidden="true">
+            <defs>
+              <linearGradient id="winter-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#0B1E33" />
+                <stop offset="0.85" stopColor="#10294A" />
+                <stop offset="1" stopColor="#10294A" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <rect width={WIDTH} height={snowTo} fill="url(#winter-sky)" />
+            {Array.from({ length: 40 }, (_, k) => (
+              <circle key={k} cx={(k * 97) % WIDTH} cy={(k * 61) % Math.max(1, snowTo - 40) + 10} r={1 + (k % 3) * 0.6}
+                fill="#EAF2F8" opacity={0.5 + (k % 4) * 0.12} />
+            ))}
+            <circle cx={points[firstWinter]!.x > WIDTH / 2 ? 60 : WIDTH - 60} cy={points[firstWinter]!.y - 40} r="16" fill="#F3EFD8" />
+            <circle cx={(points[firstWinter]!.x > WIDTH / 2 ? 60 : WIDTH - 60) + 7} cy={points[firstWinter]!.y - 45} r="14" fill="#0E2442" />
+          </svg>
+        )}
         <svg className="map-path" width={WIDTH} height={height} aria-hidden="true">
           {paths.map((d, i) => <path key={`road${i}`} d={d} className="road" />)}
           {paths.map((d, i) => (
@@ -95,13 +116,13 @@ export function LevelMap({ save, open }: { save: SaveData; open: Set<string> }) 
               <li key={l.id} style={{ left: x, top: y }}>
                 {open.has(l.id)
                   ? (
-                    <a className={`map-node${i === current ? ' current' : ''}`} href={hrefFor({ name: 'level', id: l.id })}
+                    <a className={`map-node${i === current ? ' current' : ''}${l.tutorial >= 5 ? ' winter' : ''}`} href={hrefFor({ name: 'level', id: l.id })}
                       aria-label={`${t('levelSelect.level', { n })}, ${t('payoff.stars', { n: best })}`}>
                       {n}
                     </a>
                   )
                   : (
-                    <span className="map-node locked" aria-disabled="true" aria-label={t('levelSelect.locked', { n })}>
+                    <span className={`map-node locked${l.tutorial >= 5 ? ' winter' : ''}`} aria-disabled="true" aria-label={t('levelSelect.locked', { n })}>
                       {n}
                       <Lock />
                     </span>

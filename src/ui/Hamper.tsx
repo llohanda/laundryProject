@@ -6,7 +6,8 @@ import { ItemButton, type DragBind } from './ItemButton';
 import type { LevelState } from './levelStore';
 
 interface Props {
-  s: LevelState;
+  /** Only what the hamper reads, so winter levels can pass their own state (GDD 6.6). */
+  s: Pick<LevelState, 'hamperOrder' | 'selected'> & { where: Record<InstanceId, string> };
   liftedId: InstanceId | null;
   bind: DragBind;
   onTap(id: InstanceId): void;

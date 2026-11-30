@@ -1,22 +1,63 @@
 // Drag and drop with Pointer Events (GDD 3.1, 6.3), not the HTML5 drag API.
-// Drop targets are elements with data-drop="hamper|floor|drum". Coordinates are
+// Drop targets are elements with data-drop="hamper|floor|drum|bag:N|dryer|rack". Coordinates are
 // converted into the 360 x 640 design stage, which GameFrame scales to fit.
+// A quick side-to-side wiggle while carrying an item is a shake (GDD 6.6, winter levels).
 import { useCallback, useEffect, useRef, useState, type DragEvent as ReactDragEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import type { InstanceId } from '../engine';
+import type { InstanceId, PlaceTo } from '../engine';
 import { DESIGN_WIDTH } from './GameFrame';
-import type { Place } from './levelStore';
 
 export interface Point { x: number; y: number; }
-export interface DragState { id: InstanceId; size: number; at: Point; }   // `at` = pointer, stage coords
+export interface DragState { id: InstanceId; size: number; at: Point; shaking: boolean; }   // `at` = pointer, stage coords
 
 export interface DropInfo {
   id: InstanceId;
-  to: Place;
+  to: PlaceTo;
   /** Pointer position inside the drop target, in stage px. */
   local: Point;
 }
 
 const DRAG_THRESHOLD_PX = 6;
+
+/** GDD 6.6: at least 3 horizontal reversals, each swing at least 24 stage px, within 600 ms. */
+export const SHAKE = { reversals: 3, swingPx: 24, windowMs: 600 } as const;
+
+/**
+ * Feeds pointer samples (stage x, ms) and reports a shake once. A reversal counts when the pointer
+ * turns back after travelling at least `swingPx` from the last turning point.
+ */
+export class ShakeDetector {
+  private dir = 0;
+  private turnX: number | null = null;
+  private extremeX = 0;
+  private turns: number[] = [];
+  done = false;
+
+  feed(x: number, t: number): boolean {
+    if (this.done) return false;
+    if (this.turnX === null) {
+      this.turnX = x;
+      this.extremeX = x;
+      return false;
+    }
+    const d = Math.sign(x - this.extremeX);
+    if (d !== 0 && d === this.dir) {
+      this.extremeX = x;
+    } else if (d !== 0) {
+      // The pointer turned around at extremeX: was the swing that just ended long enough?
+      if (this.dir !== 0 && Math.abs(this.extremeX - this.turnX) >= SHAKE.swingPx) {
+        this.turns = [...this.turns.filter((tt) => t - tt <= SHAKE.windowMs), t];
+        if (this.turns.length >= SHAKE.reversals) {
+          this.done = true;
+          return true;
+        }
+      }
+      if (this.dir !== 0) this.turnX = this.extremeX;
+      this.dir = d;
+      this.extremeX = x;
+    }
+    return false;
+  }
+}
 
 function stageOf(el: Element) {
   const stage = el.closest('.stage');
@@ -32,13 +73,15 @@ export function localPoint(el: Element, clientX: number, clientY: number): Point
   return { x: (clientX - r.left) / scale, y: (clientY - r.top) / scale };
 }
 
-export function useItemDrag(onDrop: (drop: DropInfo) => void, enabled: boolean) {
+export function useItemDrag(onDrop: (drop: DropInfo) => void, enabled: boolean, onShake?: (id: InstanceId) => void) {
   const [drag, setDrag] = useState<DragState | null>(null);
   const dragging = useRef(false);
   const suppressClick = useRef(false);
   const stop = useRef<(() => void) | null>(null);
   const onDropRef = useRef(onDrop);
   onDropRef.current = onDrop;
+  const onShakeRef = useRef(onShake);
+  onShakeRef.current = onShake;
 
   const toStage = (el: Element, clientX: number, clientY: number): Point => {
     const { rect, scale } = stageOf(el);
@@ -51,6 +94,8 @@ export function useItemDrag(onDrop: (drop: DropInfo) => void, enabled: boolean) 
     stop.current?.();
     dragging.current = false;
     suppressClick.current = false;
+    const shake = new ShakeDetector();
+    let shaking = false;
 
     const finish = (clientX: number, clientY: number, drop: boolean) => {
       const was = dragging.current;
@@ -61,7 +106,7 @@ export function useItemDrag(onDrop: (drop: DropInfo) => void, enabled: boolean) 
       const target = document.elementsFromPoint(clientX, clientY)
         .map((x) => x.closest<HTMLElement>('[data-drop]'))
         .find((x): x is HTMLElement => x !== null);
-      const to = target?.dataset.drop as Place | undefined;
+      const to = target?.dataset.drop as PlaceTo | undefined;
       if (target && to) onDropRef.current({ id, to, local: localPoint(target, clientX, clientY) });
     };
     const onMove = (e: PointerEvent) => {
@@ -72,7 +117,12 @@ export function useItemDrag(onDrop: (drop: DropInfo) => void, enabled: boolean) 
       }
       if (!dragging.current && Math.hypot(e.clientX - startX, e.clientY - startY) < DRAG_THRESHOLD_PX) return;
       dragging.current = true;
-      setDrag({ id, size, at: toStage(el, e.clientX, e.clientY) });
+      const at = toStage(el, e.clientX, e.clientY);
+      if (onShakeRef.current && shake.feed(at.x, e.timeStamp)) {
+        shaking = true;
+        onShakeRef.current(id);
+      }
+      setDrag({ id, size, at, shaking });
     };
     const onUp = (e: PointerEvent) => {
       if (e.pointerId === pointerId) finish(e.clientX, e.clientY, true);

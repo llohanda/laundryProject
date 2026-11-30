@@ -328,9 +328,10 @@ The ring shows **dry** values only. Wet bulk is never shown during play; it appe
 **Layout** (design viewport 360 x 640) [OPEN: M15 may adjust heights after a phone test]:
 
 1. **Top bar (48 px):** as 6.1, plus a **Finish** button that replaces the gear's neighbour space when it becomes available (9.4).
-2. **Machines (about 36%):** the **washer** (left) and the **dryer** (right) side by side, each a smaller front-loader with its own Start button showing its live cost and, while running, a thin countdown arc around the door. The dryer is cream with a warm orange accent and a round window; its fill ring (below) wraps the window. Bag slots sit under the washer.
-3. **Rack (about 18%):** an indoor folding rack with **8 hanging spots** in a row and a round **peg hanger** for small items at its end. Each spot shows a hanging item; a drying item slowly fades from dark-wet to its dry colour, and when dry it drops into a small basket beside the rack, freeing the spot.
-4. **Floor (about 18%)** and **hamper (about 22%)** as before (the floor is smaller).
+2. **Machines (252 px, about 39%):** the **washer** (left) and the **dryer** (right) side by side, each a smaller front-loader with its own Start button showing its live cost and, while running, a thin countdown arc around the door. The dryer is cream with a warm orange accent and a round window; its fill ring (below) wraps the window. Bag slots sit under the washer.
+3. **Rack (100 px, about 16%):** an indoor folding rack with **8 hanging spots** in a row and a round **peg hanger** for small items at its end. Each spot shows a hanging item; a drying item slowly fades from dark-wet to its dry colour, and when dry it drops into a small basket beside the rack, freeing the spot.
+4. **Floor (72 px)** and **hamper (168 px)** as before (the floor is smaller). Bag slots sit in a narrow column left of the washer.
+5. **Porthole chips [OPEN]:** inside each round window, chips sit at computed spots in centred rows of 2 and 3 (up to 8, the largest winter wash is 7) with **34 px** hit areas, below the 44 px of 6.2, so a full load fits the window. The bag popover keeps 44 px targets. Check this in the touch tests; if it is too fiddly, the fallback is a wet-clothes tray under the machines.
 
 **Wet items** are those that came out of the washer. They may go only to the **dryer** or the **rack** (or stay in the open washer). The hamper and floor refuse them (a short shake, as with a full bag).
 
@@ -1281,7 +1282,7 @@ Per-level fail rate (0 stars), most common violations per level, time distributi
 
 **Level select (v0.4):** the path continues to 18 nodes. Nodes 13 to 18 (5-1 to 6-3) sit in a **winter stretch**: the path turns to snow-covered ground with a night-blue background, and the first winter node shows a small moon. Unlocking works as before: 5-1 opens when 4-3 is completed.
 
-**Debug mode** (`?debug=1`, read from `window.location.search` before the hash route): Solve button (auto-place the par solution), unlock all levels, par override, show wet bulk in the ring, show violations list. In winter levels, Solve also follows the drying plan and shakes every `wrinkles` item it hangs. The panel shows the dryer's wet bulk, zone and cost, each rack item's `dryAt`, and the current makespan.
+**Debug mode** (`?debug=1`, read from `window.location.search` before the hash route): Solve button (auto-place the par solution), unlock all levels (all 18, the winter stage included), par override, show wet bulk in the ring, show violations list. In winter levels, Solve also follows the drying plan and shakes every `wrinkles` item it hangs. The panel shows the dryer's wet bulk, zone and cost, each rack item's `dryAt`, and the current makespan.
 
 ---
 

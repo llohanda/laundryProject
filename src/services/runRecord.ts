@@ -1,6 +1,6 @@
 // Replay recording (GDD 15): one RunRecord per attempt, built from the level store's events
 // at level end or abandonment. `replay()` recomputes `result` from `events` exactly.
-import type { RuleId, RunEvent, RunRecord, RunResult, Severity } from '../engine';
+import type { RuleId, RunEvent, RunRecord, RunResult, Severity, Violation } from '../engine';
 
 export interface RunMeta {
   runId: string;
@@ -10,8 +10,11 @@ export interface RunMeta {
   gameVersion: string;
 }
 
-/** A finished or jammed run, scored by the engine. */
-export function finishedRecord(meta: RunMeta, events: RunEvent[], run: RunResult): RunRecord {
+/**
+ * A finished or jammed run, scored by the engine. Winter runs pass every violation (washes, dryer
+ * runs and the rack); otherwise they are read from the washes.
+ */
+export function finishedRecord(meta: RunMeta, events: RunEvent[], run: RunResult, all?: Violation[]): RunRecord {
   return {
     schema: 1,
     ...meta,
@@ -21,7 +24,7 @@ export function finishedRecord(meta: RunMeta, events: RunEvent[], run: RunResult
       stars: run.stars,
       timeMs: run.totalTimeMs,
       loads: run.perLoad.length,
-      violations: run.perLoad.flatMap((l) => l.violations.map((v): [RuleId, Severity] => [v.rule, v.severity])),
+      violations: (all ?? run.perLoad.flatMap((l) => l.violations)).map((v): [RuleId, Severity] => [v.rule, v.severity]),
     },
   };
 }

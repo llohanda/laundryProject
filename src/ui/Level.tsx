@@ -20,6 +20,7 @@ import { DebugPanel } from './DebugPanel';
 import { progressStore } from './progressStore';
 import { hrefFor } from './router';
 import { Timer } from './Timer';
+import { WinterPlay } from './WinterLevel';
 import { Washer } from './Washer';
 
 const SPIN_MS = 1500;
@@ -34,7 +35,10 @@ export function LevelRoute({ id }: { id: string }) {
   const [attempt, setAttempt] = useState(0);
   const level = content.levels.find((l) => l.id === id);
   if (!level) return null;
-  return <LevelPlay key={`${id}:${attempt}`} levelId={id} onRetry={() => setAttempt((a) => a + 1)} />;
+  const onRetry = () => setAttempt((a) => a + 1);
+  // Winter levels have the dryer and the rack (GDD 6.6).
+  if (level.flags.dryer) return <WinterPlay key={`${id}:${attempt}`} levelId={id} onRetry={onRetry} />;
+  return <LevelPlay key={`${id}:${attempt}`} levelId={id} onRetry={onRetry} />;
 }
 
 function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
@@ -120,6 +124,7 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
       if (to !== `bag:${bag}`) st.moveBag(bag, to === 'drum' ? 'drum' : 'slot');
       return;
     }
+    if (to === 'dryer' || to === 'rack') return;   // winter-only targets (WinterLevel)
     const def = content.itemsById[baseId(id)]!;
     if (!st.place(id, to, to === 'floor' ? floorPosFor(local, spriteSize(def.bulk)) : undefined)) refuse(to);
   }, [store, refuse]);
