@@ -132,7 +132,7 @@ describe('level store', () => {
     expect(store.getState().events.map((e) => [e.type, e.t])).toEqual([['pause', 1000], ['resume', 1000]]);
   });
 
-  it.each(content.levels.map((l) => [l.id, l] as const))(
+  it.each(content.levels.filter((l) => !l.flags.dryer).map((l) => [l.id, l] as const))(
     '%s: a fast par run gives 3 stars and replay reproduces it exactly', (_id, level) => {
       const { store, advance } = setup(level.id);
       play(store, advance, solutionLoads(level), 100);

@@ -46,7 +46,7 @@ function playPar(level: LevelDef, stepMs = 700) {
 const run = (runId: string): RunRecord => abandonedRecord(meta('1-1', runId), [{ t: 0, type: 'abandon' }], 0);
 
 describe('run record', () => {
-  it.each(content.levels.map((l) => l.id))('%s: a played par run replays to its recorded result', (id) => {
+  it.each(content.levels.filter((l) => !l.flags.dryer).map((l) => l.id))('%s: a played par run replays to its recorded result', (id) => {
     const level = levelById(id);
     const { payoff, events } = playPar(level);
     const rec = finishedRecord(meta(id), events, payoff);

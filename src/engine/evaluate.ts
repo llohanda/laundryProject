@@ -51,7 +51,8 @@ export function evaluateLoad(
   const illegal = new Set<IllegalCode>();
   if (bags.length > cfg.maxBagsPerLoad) illegal.add('BAG_COUNT');
   for (const bag of bags) {
-    if (bag.some((x) => !x.def.small)) illegal.add('BAG_NOT_SMALL');
+    // Bags take small items and, from v0.4, hand-wash items (GDD 5.3).
+    if (bag.some((x) => !x.def.small && !x.def.handWash)) illegal.add('BAG_NOT_SMALL');
     if (bag.reduce((n, x) => n + x.def.bulk, 0) > cfg.bagBulkCap) illegal.add('BAG_CAPACITY');
   }
   if (contents.length === 0) illegal.add('EMPTY_LOAD');
@@ -98,6 +99,10 @@ export function evaluateLoad(
     for (const x of loose) {
       if (x.def.small) violations.push({ rule: 'SMALL_LOOSE', severity: 'major', instanceIds: [x.id] });
     }
+  }
+  // v0.4 (GDD 7.7); no Tutorial 1-4 item is hand wash.
+  for (const x of loose) {
+    if (x.def.handWash) violations.push({ rule: 'WASH_HANDWASH_LOOSE', severity: 'major', instanceIds: [x.id] });
   }
 
   return {

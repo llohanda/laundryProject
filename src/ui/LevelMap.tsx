@@ -62,7 +62,8 @@ function Lock() {
 }
 
 export function LevelMap({ save, open }: { save: SaveData; open: Set<string> }) {
-  const levels: LevelDef[] = content.levels;
+  // TODO(M15): winter levels (5-1 to 6-3) join the map once the dryer UI exists.
+  const levels: LevelDef[] = content.levels.filter((l) => !l.flags.dryer);
   const { height, points } = spots(levels.length);
   const paths = segments(points);
   // The next level to beat pulses; with everything beaten, the view rests on the last level.

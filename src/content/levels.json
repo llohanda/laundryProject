@@ -1179,6 +1179,795 @@
           }
         ]
       }
+    },
+    {
+      "id": "5-1",
+      "tutorial": 5,
+      "seed": 15010,
+      "bags": 0,
+      "bagsReusable": true,
+      "flags": {
+        "showFillRing": true,
+        "smallItemLoss": false,
+        "dryer": true,
+        "rack": false
+      },
+      "tutorialCard": "t5_dryer",
+      "items": [
+        {
+          "id": "hoodie_white",
+          "count": 1
+        },
+        {
+          "id": "towel_white",
+          "count": 1
+        },
+        {
+          "id": "towel_pastel",
+          "count": 1
+        },
+        {
+          "id": "tee_white",
+          "count": 1
+        },
+        {
+          "id": "tee_mint",
+          "count": 1
+        },
+        {
+          "id": "jeans_blue",
+          "count": 1
+        },
+        {
+          "id": "hoodie_navy",
+          "count": 1
+        },
+        {
+          "id": "towel_navy",
+          "count": 1
+        },
+        {
+          "id": "tee_black",
+          "count": 1
+        },
+        {
+          "id": "tee_grey",
+          "count": 1
+        }
+      ],
+      "par": {
+        "seconds": 119,
+        "multiplierTenths": 16,
+        "minLoads": 2,
+        "solution": [
+          {
+            "items": [
+              "hoodie_white",
+              "towel_white",
+              "towel_pastel",
+              "tee_white",
+              "tee_mint"
+            ],
+            "bags": [],
+            "dryer": {
+              "items": [
+                "hoodie_white",
+                "towel_white",
+                "towel_pastel",
+                "tee_white",
+                "tee_mint"
+              ],
+              "bags": []
+            },
+            "rack": []
+          },
+          {
+            "items": [
+              "jeans_blue",
+              "hoodie_navy",
+              "towel_navy",
+              "tee_black",
+              "tee_grey"
+            ],
+            "bags": [],
+            "dryer": {
+              "items": [
+                "jeans_blue",
+                "hoodie_navy",
+                "towel_navy",
+                "tee_black",
+                "tee_grey"
+              ],
+              "bags": []
+            },
+            "rack": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "5-2",
+      "tutorial": 5,
+      "seed": 15020,
+      "bags": 2,
+      "bagsReusable": true,
+      "flags": {
+        "showFillRing": true,
+        "smallItemLoss": true,
+        "dryer": true,
+        "rack": true
+      },
+      "tutorialCard": "t5_rack",
+      "items": [
+        {
+          "id": "hoodie_white",
+          "count": 1
+        },
+        {
+          "id": "towel_white",
+          "count": 1
+        },
+        {
+          "id": "tee_white",
+          "count": 1
+        },
+        {
+          "id": "sport_tee_white",
+          "count": 1
+        },
+        {
+          "id": "jeans_blue",
+          "count": 1
+        },
+        {
+          "id": "towel_navy",
+          "count": 1
+        },
+        {
+          "id": "leggings_black",
+          "count": 1
+        },
+        {
+          "id": "sport_tee_black",
+          "count": 1
+        },
+        {
+          "id": "beanie_navy",
+          "count": 1
+        },
+        {
+          "id": "sock_black",
+          "count": 2
+        }
+      ],
+      "par": {
+        "seconds": 133,
+        "multiplierTenths": 14,
+        "minLoads": 2,
+        "solution": [
+          {
+            "items": [
+              "hoodie_white",
+              "towel_white",
+              "tee_white",
+              "sport_tee_white"
+            ],
+            "bags": [],
+            "dryer": {
+              "items": [
+                "hoodie_white",
+                "towel_white",
+                "tee_white"
+              ],
+              "bags": []
+            },
+            "rack": [
+              "sport_tee_white"
+            ]
+          },
+          {
+            "items": [
+              "jeans_blue",
+              "towel_navy",
+              "leggings_black",
+              "sport_tee_black"
+            ],
+            "bags": [
+              [
+                "beanie_navy",
+                "sock_black",
+                "sock_black"
+              ]
+            ],
+            "dryer": {
+              "items": [
+                "jeans_blue",
+                "towel_navy"
+              ],
+              "bags": [
+                [
+                  "sock_black",
+                  "sock_black"
+                ]
+              ]
+            },
+            "rack": [
+              "leggings_black",
+              "sport_tee_black",
+              "beanie_navy"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "5-3",
+      "tutorial": 5,
+      "seed": 15030,
+      "bags": 0,
+      "bagsReusable": true,
+      "flags": {
+        "showFillRing": true,
+        "smallItemLoss": false,
+        "dryer": true,
+        "rack": true
+      },
+      "tutorialCard": "t5_shake",
+      "items": [
+        {
+          "id": "blouse_rayon",
+          "count": 1
+        },
+        {
+          "id": "shirt_white",
+          "count": 1
+        },
+        {
+          "id": "shirt_pastel_blue",
+          "count": 1
+        },
+        {
+          "id": "sheet_white",
+          "count": 1
+        },
+        {
+          "id": "tee_beige",
+          "count": 1
+        },
+        {
+          "id": "shirt_navy",
+          "count": 1
+        },
+        {
+          "id": "trousers_black",
+          "count": 1
+        },
+        {
+          "id": "fleece_navy",
+          "count": 1
+        },
+        {
+          "id": "jeans_blue",
+          "count": 1
+        },
+        {
+          "id": "hoodie_navy",
+          "count": 1
+        },
+        {
+          "id": "sport_tee_black",
+          "count": 1
+        }
+      ],
+      "par": {
+        "seconds": 119,
+        "multiplierTenths": 13,
+        "minLoads": 2,
+        "solution": [
+          {
+            "items": [
+              "blouse_rayon",
+              "shirt_white",
+              "shirt_pastel_blue",
+              "sheet_white",
+              "tee_beige"
+            ],
+            "bags": [],
+            "dryer": {
+              "items": [
+                "sheet_white",
+                "tee_beige",
+                "shirt_white",
+                "shirt_pastel_blue"
+              ],
+              "bags": []
+            },
+            "rack": [
+              "blouse_rayon"
+            ]
+          },
+          {
+            "items": [
+              "shirt_navy",
+              "trousers_black",
+              "fleece_navy",
+              "jeans_blue",
+              "hoodie_navy",
+              "sport_tee_black"
+            ],
+            "bags": [],
+            "dryer": {
+              "items": [
+                "jeans_blue",
+                "hoodie_navy",
+                "trousers_black",
+                "shirt_navy"
+              ],
+              "bags": []
+            },
+            "rack": [
+              "fleece_navy",
+              "sport_tee_black"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "6-1",
+      "tutorial": 6,
+      "seed": 16010,
+      "bags": 2,
+      "bagsReusable": true,
+      "flags": {
+        "showFillRing": true,
+        "smallItemLoss": false,
+        "dryer": true,
+        "rack": true
+      },
+      "tutorialCard": "t6_handwash",
+      "items": [
+        {
+          "id": "tee_white",
+          "count": 1
+        },
+        {
+          "id": "towel_white",
+          "count": 1
+        },
+        {
+          "id": "shirt_white",
+          "count": 1
+        },
+        {
+          "id": "sweater_wool_cream",
+          "count": 1
+        },
+        {
+          "id": "blouse_silk",
+          "count": 1
+        },
+        {
+          "id": "jeans_blue",
+          "count": 1
+        },
+        {
+          "id": "hoodie_navy",
+          "count": 1
+        },
+        {
+          "id": "tee_black",
+          "count": 1
+        },
+        {
+          "id": "towel_navy",
+          "count": 1
+        }
+      ],
+      "par": {
+        "seconds": 153,
+        "multiplierTenths": 14,
+        "minLoads": 2,
+        "solution": [
+          {
+            "items": [
+              "tee_white",
+              "towel_white",
+              "shirt_white"
+            ],
+            "bags": [
+              [
+                "sweater_wool_cream"
+              ],
+              [
+                "blouse_silk"
+              ]
+            ],
+            "dryer": {
+              "items": [
+                "towel_white",
+                "tee_white",
+                "shirt_white"
+              ],
+              "bags": []
+            },
+            "rack": [
+              "sweater_wool_cream",
+              "blouse_silk"
+            ]
+          },
+          {
+            "items": [
+              "jeans_blue",
+              "hoodie_navy",
+              "tee_black",
+              "towel_navy"
+            ],
+            "bags": [],
+            "dryer": {
+              "items": [
+                "jeans_blue",
+                "hoodie_navy",
+                "tee_black",
+                "towel_navy"
+              ],
+              "bags": []
+            },
+            "rack": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "6-2",
+      "tutorial": 6,
+      "seed": 16020,
+      "bags": 2,
+      "bagsReusable": true,
+      "flags": {
+        "showFillRing": true,
+        "smallItemLoss": true,
+        "dryer": true,
+        "rack": true
+      },
+      "tutorialCard": null,
+      "items": [
+        {
+          "id": "jeans_blue",
+          "count": 1
+        },
+        {
+          "id": "leggings_black",
+          "count": 1
+        },
+        {
+          "id": "fleece_navy",
+          "count": 1
+        },
+        {
+          "id": "towel_navy",
+          "count": 1
+        },
+        {
+          "id": "shirt_black",
+          "count": 1
+        },
+        {
+          "id": "sweater_wool_grey",
+          "count": 1
+        },
+        {
+          "id": "tights_black",
+          "count": 1
+        },
+        {
+          "id": "sock_black",
+          "count": 2
+        },
+        {
+          "id": "sheet_white",
+          "count": 1
+        },
+        {
+          "id": "tee_white",
+          "count": 1
+        },
+        {
+          "id": "sport_tee_white",
+          "count": 1
+        },
+        {
+          "id": "towel_pastel",
+          "count": 1
+        },
+        {
+          "id": "sock_white",
+          "count": 2
+        },
+        {
+          "id": "undies_white",
+          "count": 1
+        }
+      ],
+      "par": {
+        "seconds": 187,
+        "multiplierTenths": 13,
+        "minLoads": 2,
+        "solution": [
+          {
+            "items": [
+              "jeans_blue",
+              "leggings_black",
+              "fleece_navy",
+              "towel_navy",
+              "shirt_black"
+            ],
+            "bags": [
+              [
+                "sweater_wool_grey"
+              ],
+              [
+                "tights_black",
+                "sock_black",
+                "sock_black"
+              ]
+            ],
+            "dryer": {
+              "items": [
+                "jeans_blue",
+                "towel_navy",
+                "shirt_black"
+              ],
+              "bags": [
+                [
+                  "sock_black",
+                  "sock_black"
+                ]
+              ]
+            },
+            "rack": [
+              "sweater_wool_grey",
+              "tights_black",
+              "leggings_black",
+              "fleece_navy"
+            ]
+          },
+          {
+            "items": [
+              "sheet_white",
+              "tee_white",
+              "sport_tee_white",
+              "towel_pastel"
+            ],
+            "bags": [
+              [
+                "sock_white",
+                "sock_white",
+                "undies_white"
+              ]
+            ],
+            "dryer": {
+              "items": [
+                "sheet_white",
+                "tee_white",
+                "towel_pastel"
+              ],
+              "bags": [
+                [
+                  "sock_white",
+                  "sock_white",
+                  "undies_white"
+                ]
+              ]
+            },
+            "rack": [
+              "sport_tee_white"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "6-3",
+      "tutorial": 6,
+      "seed": 16030,
+      "bags": 2,
+      "bagsReusable": true,
+      "flags": {
+        "showFillRing": true,
+        "smallItemLoss": true,
+        "dryer": true,
+        "rack": true
+      },
+      "tutorialCard": null,
+      "items": [
+        {
+          "id": "tee_white",
+          "count": 1
+        },
+        {
+          "id": "hoodie_white",
+          "count": 1
+        },
+        {
+          "id": "shirt_white",
+          "count": 1
+        },
+        {
+          "id": "sweater_wool_cream",
+          "count": 1
+        },
+        {
+          "id": "blouse_silk",
+          "count": 1
+        },
+        {
+          "id": "sock_white",
+          "count": 2
+        },
+        {
+          "id": "flannel_red",
+          "count": 1
+        },
+        {
+          "id": "jeans_blue",
+          "count": 1
+        },
+        {
+          "id": "towel_navy",
+          "count": 1
+        },
+        {
+          "id": "leggings_black",
+          "count": 1
+        },
+        {
+          "id": "sport_tee_black",
+          "count": 1
+        },
+        {
+          "id": "beanie_navy",
+          "count": 1
+        },
+        {
+          "id": "sock_black",
+          "count": 2
+        },
+        {
+          "id": "rag_grey",
+          "count": 1
+        },
+        {
+          "id": "rag_blue",
+          "count": 1
+        },
+        {
+          "id": "rag_white",
+          "count": 1
+        },
+        {
+          "id": "jacket_white",
+          "count": 1
+        },
+        {
+          "id": "puffer_navy",
+          "count": 1
+        },
+        {
+          "id": "jacket_navy",
+          "count": 1
+        }
+      ],
+      "par": {
+        "seconds": 202,
+        "multiplierTenths": 12,
+        "minLoads": 4,
+        "solution": [
+          {
+            "items": [
+              "tee_white",
+              "hoodie_white",
+              "shirt_white"
+            ],
+            "bags": [
+              [
+                "sweater_wool_cream"
+              ],
+              [
+                "blouse_silk",
+                "sock_white",
+                "sock_white"
+              ]
+            ],
+            "dryer": {
+              "items": [
+                "tee_white",
+                "hoodie_white",
+                "shirt_white"
+              ],
+              "bags": [
+                [
+                  "sock_white",
+                  "sock_white"
+                ]
+              ]
+            },
+            "rack": [
+              "sweater_wool_cream",
+              "blouse_silk"
+            ]
+          },
+          {
+            "items": [
+              "flannel_red",
+              "jeans_blue",
+              "towel_navy",
+              "leggings_black",
+              "sport_tee_black"
+            ],
+            "bags": [
+              [
+                "beanie_navy",
+                "sock_black",
+                "sock_black"
+              ]
+            ],
+            "dryer": {
+              "items": [
+                "jeans_blue",
+                "towel_navy",
+                "flannel_red"
+              ],
+              "bags": [
+                [
+                  "sock_black",
+                  "sock_black"
+                ]
+              ]
+            },
+            "rack": [
+              "leggings_black",
+              "sport_tee_black",
+              "beanie_navy"
+            ]
+          },
+          {
+            "items": [
+              "rag_grey",
+              "rag_blue",
+              "rag_white",
+              "jacket_white"
+            ],
+            "bags": [],
+            "dryer": {
+              "items": [
+                "rag_grey",
+                "rag_blue",
+                "rag_white",
+                "jacket_white"
+              ],
+              "bags": []
+            },
+            "rack": []
+          },
+          {
+            "items": [
+              "puffer_navy",
+              "jacket_navy"
+            ],
+            "bags": [],
+            "dryer": {
+              "items": [
+                "puffer_navy"
+              ],
+              "bags": []
+            },
+            "rack": [
+              "jacket_navy"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

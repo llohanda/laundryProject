@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import fixturesJson from '../content/fixtures.json';
 import { content } from '../content';
 import {
-  consequencesFor, cycleCostMs, evaluateLoad, expandLevel, fnv1a32, isJam, mulberry32U32,
-  parSeconds, shuffleIds, starsFor, zoneOf,
-  type LoadEval, type RuleId, type Severity,
+  consequencesFor, cycleCostMs, dryerCostMs, dryerZoneOf, evaluateDryer, evaluateLoad, expandLevel, fnv1a32, isJam,
+  mulberry32U32, parSeconds, rackSpotsFor, shuffleIds, starsFor, winterParSeconds, winterReplay, winterSchedule, zoneOf,
+  type LevelDef, type LoadInput, type RuleId, type RunEvent, type Severity, type Violation,
 } from '../engine';
 import { FixturesFile } from './fixturesSchema';
 
@@ -14,25 +14,96 @@ const fx = FixturesFile.parse(fixturesJson);
 const { itemsById: defs, config: cfg } = content;
 
 /** [rule, severity] pairs sorted like Python's sorted() on lists of strings. */
-function pairs(e: LoadEval): [RuleId, Severity][] {
-  return e.violations
-    .map((v): [RuleId, Severity] => [v.rule, v.severity])
-    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+function sortPairs(ps: [RuleId, Severity][]): [RuleId, Severity][] {
+  return [...ps].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+}
+const pairs = (e: { violations: Violation[] }) => sortPairs(e.violations.map((v): [RuleId, Severity] => [v.rule, v.severity]));
+
+function loadExpect(load: LoadInput) {
+  const e = evaluateLoad(defs, load, cfg);
+  return {
+    weight: e.weight,
+    dryBulk: e.dryBulk,
+    wetBulkTenths: e.wetBulkTenths,
+    zone: e.zone,
+    jam: e.jam,
+    costMs: e.cycleCostMs,
+    violations: pairs(e),
+    illegal: e.illegal,
+  };
 }
 
 describe('traps', () => {
   it.each(fx.traps.map((c) => [c.name, c] as const))('%s', (_name, c) => {
-    const e = evaluateLoad(defs, c.load, cfg);
+    expect(loadExpect(c.load)).toEqual(c.expect);
+  });
+});
+
+describe('winter washer rules (v0.4)', () => {
+  it.each(fx.washerWinter.map((c) => [c.name, c] as const))('%s', (_name, c) => {
+    expect(loadExpect(c.load)).toEqual(c.expect);
+  });
+});
+
+describe('dryer (v0.4)', () => {
+  it.each(fx.dryerRuns.map((c) => [c.name, c] as const))('%s', (_name, c) => {
+    const d = evaluateDryer(defs, c.run, cfg);
     expect({
-      weight: e.weight,
-      dryBulk: e.dryBulk,
-      wetBulkTenths: e.wetBulkTenths,
-      zone: e.zone,
-      jam: e.jam,
-      costMs: e.cycleCostMs,
-      violations: pairs(e),
-      illegal: e.illegal,
+      wetBulkTenths: d.wetBulkTenths,
+      zone: d.zone,
+      slowest: d.slowest,
+      costMs: d.dryerCostMs,
+      damp: d.damp,
+      violations: pairs(d),
+      illegal: d.illegal,
     }).toEqual(c.expect);
+  });
+
+  it.each(fx.dryerCosts)('dryerCostMs($wetBulkTenths, $slowest) = $costMs', ({ wetBulkTenths, slowest, costMs }) => {
+    expect(dryerCostMs(wetBulkTenths, slowest, cfg)).toBe(costMs);
+  });
+
+  it.each(fx.dryerZones)('dryerZoneOf($wetBulkTenths) = $zone', ({ wetBulkTenths, zone }) => {
+    expect(dryerZoneOf(wetBulkTenths, cfg)).toBe(zone);
+  });
+
+  it.each(fx.rackSpots)('rackSpotsFor($item) = $spots', ({ item, spots }) => {
+    expect(rackSpotsFor(defs[item]!, cfg)).toBe(spots);
+  });
+});
+
+describe('winter par (v0.4)', () => {
+  it.each(fx.winterPar.map((p) => [p.levelId, p] as const))('%s', (_id, p) => {
+    const level = content.levels.find((l) => l.id === p.levelId)!;
+    const s = winterSchedule(defs, level, cfg);
+    const itemCount = expandLevel(level).length;
+    expect({ ...s, itemCount, parSeconds: winterParSeconds(s.makespanMs, level.par.multiplierTenths, itemCount) })
+      .toEqual({ makespanMs: p.makespanMs, peakSpots: p.peakSpots, peakClips: p.peakClips, itemCount: p.itemCount, parSeconds: p.parSeconds });
+    expect(level.par.seconds).toBe(p.parSeconds);
+  });
+});
+
+describe('winter runs replay exactly (v0.4)', () => {
+  it.each(fx.winterRuns.map((r) => [r.name, r] as const))('%s', (_name, r) => {
+    const level = (r.level as LevelDef | undefined) ?? content.levels.find((l) => l.id === r.levelId)!;
+    const got = winterReplay(defs, level, r.events as unknown as RunEvent[], cfg);
+    expect({
+      outcome: got.outcome,
+      stars: got.stars,
+      totalTimeMs: got.totalTimeMs,
+      loads: got.perLoad.length,
+      violations: sortPairs([...got.perLoad, ...got.perDryerRun, { violations: got.rackViolations }]
+        .flatMap((e) => e.violations.map((v): [RuleId, Severity] => [v.rule, v.severity]))),
+      dryerRuns: got.perDryerRun.map((d) => ({ wetBulkTenths: d.wetBulkTenths, zone: d.zone, costMs: d.dryerCostMs, damp: d.damp })),
+      consequences: got.consequences,
+    }).toEqual(r.expect);
+  });
+
+  it('rejects a run whose fast-forward does not match the machine', () => {
+    const r = fx.winterRuns[0]!;
+    const level = content.levels.find((l) => l.id === r.levelId)!;
+    const events = (r.events as unknown as RunEvent[]).map((e) => (e.type === 'unload' ? { ...e, waitMs: e.waitMs + 1 } : e));
+    expect(() => winterReplay(defs, level, events, cfg)).toThrow(/waitMs/);
   });
 });
 

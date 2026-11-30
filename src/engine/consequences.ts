@@ -35,6 +35,8 @@ export function consequencesFor(
         if (v.severity === 'fatal') o.ruined = true;
       } else if (v.rule === 'SMALL_LOOSE') {
         o.shape = isLost(levelSeed, loadIndex, id, cfg) ? 'lost' : 'stretched';
+      } else if (v.rule === 'WASH_HANDWASH_LOOSE') {
+        o.texture = 'snagged';   // v0.4; absent texture means none (GDD 13.1)
       }
     }
   }

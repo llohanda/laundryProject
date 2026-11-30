@@ -30,6 +30,22 @@
       "lines": [
         { "unlockedBy": "t4_bags", "icons": ["sock", "underwear", "bag"], "caption": "rulebook.p4.bags" }
       ]
+    },
+    {
+      "page": 5,
+      "unlockedBy": "t5_dryer",
+      "lines": [
+        { "unlockedBy": "t5_dryer", "icons": ["dryer_third"], "caption": "rulebook.p5.dryer" },
+        { "unlockedBy": "t5_rack", "icons": ["label_no_tumble", "rack"], "caption": "rulebook.p5.rack" },
+        { "unlockedBy": "t5_shake", "icons": ["shake"], "caption": "rulebook.p5.shake" }
+      ]
+    },
+    {
+      "page": 6,
+      "unlockedBy": "t6_handwash",
+      "lines": [
+        { "unlockedBy": "t6_handwash", "icons": ["label_hand_wash", "bag"], "caption": "rulebook.p6.handwash" }
+      ]
     }
   ]
 }

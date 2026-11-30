@@ -10,5 +10,15 @@
   "cycleBaseMs": 6000,
   "cycleDivisor": 15,
   "lostThresholdU32": 2147483648,
-  "lintAffectsFlexDark": true
+  "lintAffectsFlexDark": true,
+  "dryerWetBulkTenths": 2400,
+  "dryerGoodTenths": 800,
+  "dryerHeavyTenths": 1600,
+  "dryerBaseMs": { "quick": 6000, "normal": 9000, "slow": 12000 },
+  "dryerMsPerTenth": 5,
+  "dryerExtraMsPerTenth": 40,
+  "rackSpots": 8,
+  "rackPegClips": 8,
+  "rackLargeBulk": 20,
+  "rackDryMs": { "quick": 15000, "normal": 40000, "slow": 80000 }
 }

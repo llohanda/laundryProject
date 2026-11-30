@@ -15,13 +15,23 @@ export const RuleId = z.enum([
   'COLOR_BLEED', 'COLOR_DYE', 'COLOR_LINT',
   'HYG_DIRTY_WITH_LIGHT', 'HYG_DIRTY_WITH_DARK',
   'SMALL_LOOSE',
+  // v0.4 winter stage (GDD 7.7, 7.8)
+  'WASH_HANDWASH_LOOSE', 'DRY_NO_TUMBLE', 'DRY_SMALL_LOOSE', 'RACK_WRINKLE',
 ]);
 export const FillZone = z.enum(['light', 'good', 'tight', 'overfull']);
-export const IllegalCode = z.enum(['BAG_COUNT', 'BAG_NOT_SMALL', 'BAG_CAPACITY', 'EMPTY_LOAD', 'DUPLICATE_ITEM']);
+export const IllegalCode = z.enum([
+  'BAG_COUNT', 'BAG_NOT_SMALL', 'BAG_CAPACITY', 'EMPTY_LOAD', 'DUPLICATE_ITEM',
+  'DRYER_CAPACITY', 'RACK_CAPACITY',   // v0.4
+]);
 export const RunOutcome = z.enum(['finished', 'jam', 'abandon']);
-export const Shape = z.enum(['normal', 'stretched', 'lost']);
+// Precedence: lost > shrunk > stretched > normal (GDD 13.1, 13.6).
+export const Shape = z.enum(['normal', 'stretched', 'lost', 'shrunk']);
 // Precedence ascending (GDD 13.6).
 export const Tint = z.enum(['none', 'lint', 'stained', 'smudged', 'greyBlue', 'pink']);
+// v0.4 winter stage: a third outcome channel, precedence ascending (GDD 13.1).
+export const Texture = z.enum(['none', 'creased', 'pilled', 'snagged']);
+export const DryTime = z.enum(['quick', 'normal', 'slow']);
+export const DryerZone = z.enum(['good', 'heavy', 'packed']);
 
 const DefId = z.string().regex(/^[a-z][a-z0-9_]*$/, 'item id must be snake_case');
 /** Def id, or instance id `${defId}#${n}` with n >= 1. */
@@ -42,6 +52,11 @@ export const ItemDef = z.strictObject({
   hygiene: Hygiene,
   small: z.boolean(),
   shedder: z.boolean(),
+  // v0.4 care fields (GDD 5.2); the export writes them for every item.
+  tumble: z.enum(['ok', 'no']),
+  handWash: z.boolean(),
+  wrinkles: z.boolean(),
+  dryTime: DryTime,
 });
 export const ItemsFile = z.strictObject({ schema: z.literal(1), items: z.array(ItemDef).min(1) });
 
@@ -51,12 +66,15 @@ export const LoadInput = z.strictObject({ items: z.array(ItemRef), bags: z.array
 
 export const LevelDef = z.strictObject({
   id: LevelId,
-  tutorial: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  tutorial: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]),
   seed: nonNegInt(),
   bags: int().min(0).max(2),
   // TODO(GDD-OPEN): bag reuse (GDD 22.2). Default true; false is supported and verified.
   bagsReusable: z.boolean(),
-  flags: z.strictObject({ showFillRing: z.boolean(), smallItemLoss: z.boolean() }),
+  // dryer/rack are absent (false) in Tutorials 1-4 so their entries stay byte-identical (GDD 12.10).
+  flags: z.strictObject({
+    showFillRing: z.boolean(), smallItemLoss: z.boolean(), dryer: z.boolean().optional(), rack: z.boolean().optional(),
+  }),
   tutorialCard: CardId.nullable(),
   items: z.array(ItemEntry).min(1),
   par: z.strictObject({
@@ -64,7 +82,13 @@ export const LevelDef = z.strictObject({
     multiplierTenths: posInt(),
     minLoads: posInt(),
     // Def ids, repeated per count.
-    solution: z.array(z.strictObject({ items: z.array(DefId), bags: z.array(z.array(DefId)) })).min(1),
+    solution: z.array(z.strictObject({
+      items: z.array(DefId),
+      bags: z.array(z.array(DefId)),
+      // Winter levels: the wash's drying plan (GDD 9.7, 12.10).
+      dryer: z.strictObject({ items: z.array(DefId), bags: z.array(z.array(DefId)) }).nullable().optional(),
+      rack: z.array(DefId).optional(),
+    })).min(1),
   }),
 });
 export const LevelsFile = z.strictObject({ schema: z.literal(1), levels: z.array(LevelDef).min(1) });
@@ -84,6 +108,17 @@ export const Config = z.strictObject({
   lostThresholdU32: int().min(0).max(2 ** 32),
   // TODO(GDD-OPEN): lint scope (GDD 22.1). Default true; false keeps every par solution valid.
   lintAffectsFlexDark: z.boolean(),
+  // v0.4 winter stage (GDD 6.6, 9.5, 9.6). TODO(GDD-OPEN): all tunable (GDD 22.9).
+  dryerWetBulkTenths: posInt(),
+  dryerGoodTenths: posInt(),
+  dryerHeavyTenths: posInt(),
+  dryerBaseMs: z.strictObject({ quick: posInt(), normal: posInt(), slow: posInt() }),
+  dryerMsPerTenth: nonNegInt(),
+  dryerExtraMsPerTenth: nonNegInt(),
+  rackSpots: posInt(),
+  rackPegClips: posInt(),
+  rackLargeBulk: posInt(),
+  rackDryMs: z.strictObject({ quick: posInt(), normal: posInt(), slow: posInt() }),
 });
 
 // ---------------------------------------------------------------- cards.json, rulebook.json, strings
@@ -111,5 +146,7 @@ export const StringsFile = z.record(z.string(), z.string().min(1));
 
 // ---------------------------------------------------------------- shared with fixtures.json
 export const ViolationPair = z.tuple([RuleId, Severity]);
-export const ItemOutcome = z.strictObject({ shape: Shape, tint: Tint, ruined: z.boolean(), ballooned: z.boolean() });
+export const ItemOutcome = z.strictObject({
+  shape: Shape, tint: Tint, texture: Texture.optional(), ruined: z.boolean(), ballooned: z.boolean(),
+});
 export { DefId, ItemRef, LevelId, int, nonNegInt, posInt };

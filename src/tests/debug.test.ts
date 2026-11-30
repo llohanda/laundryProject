@@ -63,7 +63,7 @@ describe('par override', () => {
 });
 
 describe('solve', () => {
-  it.each(levels.map((l) => l.id))('%s: solves for 3 stars and the run replays', (id) => {
+  it.each(levels.filter((l) => !l.flags.dryer).map((l) => l.id))('%s: solves for 3 stars and the run replays', (id) => {
     const { level, store, ended } = setup(id);
     expect(solve(store)).toBe(true);
     const { payoff, events } = ended()!;

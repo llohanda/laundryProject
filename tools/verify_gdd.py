@@ -356,6 +356,8 @@ def winter_replay(lv, events):
             if to in ("hamper", "floor", "drum", "bag:1", "bag:2"):
                 if where[i] not in ("hamper", "floor", "drum", "bag") or (where[i] == "bag" and bag_loc[bag_of[i]] not in ("slot", "drum")):
                     raise ReplayError(f"{i} is wet or washed; it can only go to the dryer or rack")
+                if to.startswith("bag:") and bag_loc[int(to[4])] not in ("slot", "drum"):
+                    raise ReplayError(f"bag {to[4]} is not by the washer")
                 take_out(i)
                 if to.startswith("bag:"):
                     b = int(to[4]); where[i] = "bag"; bag_of[i] = b

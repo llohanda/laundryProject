@@ -42,10 +42,19 @@ export function replay(defs: Record<string, ItemDef>, level: LevelDef, run: RunR
         const from = where.get(ev.item);
         if (from === undefined) throw new ReplayError(`unknown item ${ev.item}`);
         if (from === 'washed') throw new ReplayError(`${ev.item} was already washed`);
+        if (ev.to === 'dryer' || ev.to === 'rack') throw new ReplayError(`${ev.to} exists only in winter levels`);
         if (ev.to === 'bag:1' || ev.to === 'bag:2') checkBag(ev.to === 'bag:1' ? 1 : 2);
         where.set(ev.item, ev.to);
         break;
       }
+      case 'openBag':
+      case 'bagToDryer':
+      case 'bagFromDryer':
+      case 'shake':
+      case 'startDryer':
+      case 'unload':
+      case 'finish':
+        throw new ReplayError(`${ev.type} exists only in winter levels; use winterReplay`);
       case 'bagToDrum':
       case 'bagFromDrum':
         checkBag(ev.bag);

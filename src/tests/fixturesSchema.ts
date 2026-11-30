@@ -2,8 +2,23 @@
 // Test-only, so it lives here and never reaches the app bundle.
 import { z } from 'zod';
 import {
-  FillZone, IllegalCode, ItemOutcome, ItemRef, LevelId, LoadInput, ViolationPair, nonNegInt, posInt,
+  DryerZone, DryTime, FillZone, IllegalCode, ItemOutcome, ItemRef, LevelDef, LevelId, LoadInput, RunOutcome,
+  ViolationPair, nonNegInt, posInt,
 } from '../engine/schema';
+
+const LoadExpect = z.strictObject({
+  weight: nonNegInt(),
+  dryBulk: nonNegInt(),
+  wetBulkTenths: nonNegInt(),
+  zone: FillZone,
+  jam: z.boolean(),
+  costMs: posInt(),
+  violations: z.array(ViolationPair),
+  illegal: z.array(IllegalCode),
+});
+
+/** Run events as recorded (GDD 15); validated loosely here, the replay checks every field it reads. */
+const RunEventJson = z.looseObject({ t: nonNegInt(), type: z.string() });
 
 export const FixturesFile = z.strictObject({
   schema: z.literal(1),
@@ -11,16 +26,7 @@ export const FixturesFile = z.strictObject({
   traps: z.array(z.strictObject({
     name: z.string(),
     load: LoadInput,
-    expect: z.strictObject({
-      weight: nonNegInt(),
-      dryBulk: nonNegInt(),
-      wetBulkTenths: nonNegInt(),
-      zone: FillZone,
-      jam: z.boolean(),
-      costMs: posInt(),
-      violations: z.array(ViolationPair),
-      illegal: z.array(IllegalCode),
-    }),
+    expect: LoadExpect,
   })),
   illegal: z.array(z.strictObject({ name: z.string(), load: LoadInput, expect: z.array(IllegalCode) })),
   zones: z.array(z.strictObject({ weight: nonNegInt(), dryBulk: nonNegInt(), zone: FillZone })),
@@ -60,6 +66,49 @@ export const FixturesFile = z.strictObject({
     loadIndex: nonNegInt(),
     load: LoadInput,
     expect: z.record(ItemRef, ItemOutcome),
+  })),
+  // ---- v0.4 winter groups
+  washerWinter: z.array(z.strictObject({ name: z.string(), load: LoadInput, expect: LoadExpect })),
+  dryerRuns: z.array(z.strictObject({
+    name: z.string(),
+    run: LoadInput,
+    expect: z.strictObject({
+      wetBulkTenths: nonNegInt(),
+      zone: DryerZone,
+      slowest: DryTime,
+      costMs: posInt(),
+      damp: z.boolean(),
+      violations: z.array(ViolationPair),
+      illegal: z.array(IllegalCode),
+    }),
+  })),
+  dryerCosts: z.array(z.strictObject({ wetBulkTenths: nonNegInt(), slowest: DryTime, costMs: posInt() })),
+  dryerZones: z.array(z.strictObject({ wetBulkTenths: nonNegInt(), zone: z.union([DryerZone, z.literal('over')]) })),
+  rackSpots: z.array(z.strictObject({ item: z.string(), spots: z.union([z.literal(0), z.literal(1), z.literal(2)]) })),
+  winterPar: z.array(z.strictObject({
+    levelId: LevelId,
+    itemCount: posInt(),
+    multiplierTenths: posInt(),
+    makespanMs: posInt(),
+    peakSpots: nonNegInt(),
+    peakClips: nonNegInt(),
+    parSeconds: posInt(),
+  })),
+  winterRuns: z.array(z.strictObject({
+    name: z.string(),
+    levelId: LevelId.optional(),
+    // An inline level (not one of the 18), in levels.json shape; its id is not a real level id.
+    level: LevelDef.extend({ id: z.string() }).optional(),
+    events: z.array(RunEventJson),
+    expect: z.strictObject({
+      outcome: RunOutcome,
+      stars: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+      totalTimeMs: nonNegInt(),
+      loads: nonNegInt(),
+      violations: z.array(ViolationPair),
+      dryerRuns: z.array(z.strictObject({ wetBulkTenths: nonNegInt(), zone: DryerZone, costMs: posInt(), damp: z.boolean() })),
+      consequences: z.record(ItemRef, ItemOutcome),
+    }),
   })),
 });
 

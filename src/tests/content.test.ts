@@ -9,7 +9,7 @@ import stringsJson from '../content/strings.en.json';
 import fixturesJson from '../content/fixtures.json';
 import { baseId, content, ContentError, parseContent, type RawContent } from '../content';
 import { FixturesFile } from './fixturesSchema';
-import { evaluateLoad, type LevelDef } from '../engine';
+import { evaluateDryer, evaluateLoad, expandLevel, winterParSeconds, winterSchedule, type LevelDef } from '../engine';
 
 const raw: RawContent = {
   items: itemsJson, levels: levelsJson, config: configJson,
@@ -31,15 +31,22 @@ describe('content files', () => {
     expect(() => parseContent(raw)).not.toThrow();
   });
 
-  it('has the 37-item catalog with unique ids', () => {
-    expect(content.items).toHaveLength(37);
-    expect(Object.keys(content.itemsById)).toHaveLength(37);
+  it('has the 48-item catalog with unique ids (37 + 11 winter items, GDD 5.3)', () => {
+    expect(content.items).toHaveLength(48);
+    expect(Object.keys(content.itemsById)).toHaveLength(48);
   });
 
-  it('has all 12 levels in order', () => {
+  it('has all 18 levels in order', () => {
     expect(content.levels.map((l) => l.id)).toEqual([
       '1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2', '3-3', '4-1', '4-2', '4-3',
+      '5-1', '5-2', '5-3', '6-1', '6-2', '6-3',
     ]);
+  });
+
+  it('only Tutorial 1-4 items predate v0.4: none of them is hand wash or no-tumble', () => {
+    for (const item of content.items.slice(0, 37)) {
+      expect({ id: item.id, tumble: item.tumble, handWash: item.handWash }).toEqual({ id: item.id, tumble: 'ok', handWash: false });
+    }
   });
 
   it('config matches the GDD 13.1 defaults', () => {
@@ -57,7 +64,14 @@ describe.each(content.levels.map((l) => [l.id, l] as const))('level %s', (_id, l
     expect(level.par.minLoads).toBe(level.par.solution.length);
   });
 
-  it('par.seconds matches the GDD 9.3 formula and the fixture recomputation', () => {
+  it.runIf(level.flags.dryer)('par.seconds matches the winter schedule (GDD 9.7)', () => {
+    const s = winterSchedule(content.itemsById, level, content.config);
+    expect(level.par.seconds).toBe(winterParSeconds(s.makespanMs, level.par.multiplierTenths, expandLevel(level).length));
+    expect(s.peakSpots).toBeLessThanOrEqual(content.config.rackSpots);
+    expect(s.peakClips).toBeLessThanOrEqual(content.config.rackPegClips);
+  });
+
+  it.runIf(!level.flags.dryer)('par.seconds matches the GDD 9.3 formula and the fixture recomputation', () => {
     const fx = fixturesJson.par.find((p) => p.levelId === level.id);
     expect(fx).toBeDefined();
     expect(fx!.itemCount).toBe(itemCount(level));
@@ -74,17 +88,39 @@ describe.each(content.levels.map((l) => [l.id, l] as const))('level %s', (_id, l
     expect(level.flags.smallItemLoss).toBe(hasSmall);
   });
 
-  it('has 2 bags in Tutorial 4 and none before (GDD 6.4)', () => {
-    expect(level.bags).toBe(level.tutorial === 4 ? 2 : 0);
+  it('has 2 bags when its par solution uses bags (Tutorial 4 and some winter levels), else none (GDD 6.4)', () => {
+    const usesBags = level.par.solution.some((load) => load.bags.length > 0);
+    expect(level.bags).toBe(usesBags ? 2 : 0);
+    if (level.tutorial === 4) expect(level.bags).toBe(2);
+    if (level.tutorial < 4) expect(level.bags).toBe(0);
+  });
+
+  it('has the dryer exactly in Tutorials 5 and 6 (GDD 12.10)', () => {
+    expect(level.flags.dryer ?? false).toBe(level.tutorial >= 5);
+    if (level.tutorial < 5) expect(level.flags).toEqual({ showFillRing: level.tutorial >= 2, smallItemLoss: level.flags.smallItemLoss });
+  });
+
+  it.runIf(level.flags.dryer)('each wash is dried exactly: dryer run + rack = the wash, dryer a third full (GDD 9.7)', () => {
+    for (const wash of level.par.solution) {
+      const dryer = wash.dryer ?? { items: [], bags: [] };
+      expect(counts([...dryer.items, ...dryer.bags.flat(), ...(wash.rack ?? [])]))
+        .toEqual(counts([...wash.items, ...wash.bags.flat()]));
+      if (wash.dryer) {
+        const d = evaluateDryer(content.itemsById, wash.dryer, content.config);
+        expect({ violations: d.violations, illegal: d.illegal, zone: d.zone }).toEqual({ violations: [], illegal: [], zone: 'good' });
+      }
+      for (const id of wash.rack ?? []) expect(level.flags.rack, id).toBe(true);
+    }
   });
 
   it('shows the fill ring from Tutorial 2 on (GDD 6.1)', () => {
     expect(level.flags.showFillRing).toBe(level.tutorial >= 2);
   });
 
-  it('bags only hold small items in the par solution', () => {
+  it('bags only hold small or hand-wash items in the par solution (GDD 5.3)', () => {
     for (const id of level.par.solution.flatMap((load) => load.bags.flat())) {
-      expect(content.itemsById[id]!.small, id).toBe(true);
+      const def = content.itemsById[id]!;
+      expect(def.small || def.handWash, id).toBe(true);
     }
   });
 
@@ -102,16 +138,17 @@ describe('cards and rulebook', () => {
     for (const l of content.levels) if (l.tutorialCard) expect(ids.has(l.tutorialCard), l.id).toBe(true);
   });
 
-  it('has the six cards on their first levels (GDD 10.1)', () => {
+  it('has the ten cards on their first levels (GDD 10.1)', () => {
     expect(content.cards.map((c) => [c.id, c.firstLevel])).toEqual([
       ['t1_sort', '1-1'], ['t1_bleed', '1-2'], ['t2_size', '2-1'],
       ['t3_household', '3-1'], ['t3_rags', '3-2'], ['t4_bags', '4-1'],
+      ['t5_dryer', '5-1'], ['t5_rack', '5-2'], ['t5_shake', '5-3'], ['t6_handwash', '6-1'],
     ]);
   });
 
   it('has one rulebook page per tutorial (GDD 10.2)', () => {
     expect(content.rulebook.map((p) => [p.page, p.unlockedBy])).toEqual([
-      [1, 't1_sort'], [2, 't2_size'], [3, 't3_household'], [4, 't4_bags'],
+      [1, 't1_sort'], [2, 't2_size'], [3, 't3_household'], [4, 't4_bags'], [5, 't5_dryer'], [6, 't6_handwash'],
     ]);
   });
 });
@@ -132,6 +169,13 @@ describe('fixtures.json', () => {
     expect(fixtures.hamperShuffle).toHaveLength(2);
     expect(fixtures.consequences).toHaveLength(6);
     expect(fixtures.noReuseAlternative43).toHaveLength(4);
+    expect(fixtures.washerWinter).toHaveLength(6);
+    expect(fixtures.dryerRuns).toHaveLength(12);
+    expect(fixtures.dryerCosts).toHaveLength(8);
+    expect(fixtures.dryerZones).toHaveLength(6);
+    expect(fixtures.rackSpots).toHaveLength(7);
+    expect(fixtures.winterPar).toHaveLength(6);
+    expect(fixtures.winterRuns).toHaveLength(11);
   });
 
   it('only refers to items and levels that exist', () => {

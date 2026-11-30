@@ -1014,7 +1014,7 @@ export type DryerZone = 'good' | 'heavy' | 'packed';           // 'over' is refu
 export type IllegalCode = /* ...as above... */ | 'DRYER_CAPACITY' | 'RACK_CAPACITY';
 
 export interface ItemDef { /* ...as above... */
-  tumble?: 'ok' | 'no'; handWash?: boolean; wrinkles?: boolean; dryTime?: DryTime; }   // defaults in 12.10
+  tumble: 'ok' | 'no'; handWash: boolean; wrinkles: boolean; dryTime: DryTime; }   // required: the export writes them for every item (12.10)
 
 export interface LevelDef { /* ...as above, with tutorial: 1 | 2 | 3 | 4 | 5 | 6 */
   flags: { showFillRing: boolean; smallItemLoss: boolean; dryer?: boolean; rack?: boolean };
