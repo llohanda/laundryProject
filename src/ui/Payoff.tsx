@@ -8,6 +8,7 @@ import { content, t } from '../content';
 import { baseId, type InstanceId, type ItemOutcome, type LoadEval } from '../engine';
 import { ItemSprite, kindOf, spriteSize } from '../art/ItemSprite';
 import { ui } from '../art/palette';
+import { Cheatsheet } from './Cheatsheet';
 import { hrefFor } from './router';
 import type { Payoff as PayoffData } from './levelStore';
 import { formatTime } from './Timer';
@@ -157,7 +158,7 @@ function JamScene({ items, load }: { items: [InstanceId, ItemOutcome][]; load: L
   );
 }
 
-/** `debugPar` (debug mode only) shows the par the stars were scored against. */
+/** `debugPar` (debug mode only) shows the par the stars were scored against, and the cheatsheet. */
 export function Payoff({ payoff, levelId, onRetry, debugPar }: {
   payoff: PayoffData; levelId: string; onRetry(): void; debugPar?: number;
 }) {
@@ -209,6 +210,7 @@ export function Payoff({ payoff, levelId, onRetry, debugPar }: {
             <span aria-label={t('payoff.time', { t: formatTime(payoff.totalTimeMs) })}>{formatTime(payoff.totalTimeMs)}</span>
             {debugPar !== undefined && <span className="debug-par"> / par {formatTime(debugPar * 1000)} ({payoff.totalTimeMs} ms)</span>}
           </div>
+          {debugPar !== undefined && <Cheatsheet levelId={levelId} payoff={payoff} />}
           <div className="payoff-buttons">
             <button type="button" className="button" onClick={(e) => { e.stopPropagation(); onRetry(); }}>{t('payoff.retry')}</button>
             {payoff.completed && next && (

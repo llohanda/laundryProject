@@ -23,7 +23,7 @@ const RING_COLOR: Record<FillZone, string> = {
  * Ring around the drum showing dry fill (GDD 6.5). The zone comes from the engine's integer
  * thresholds; the arc length is display only. Ticks mark 70% and 90%.
  */
-function FillRing({ size, weight, dryBulk, wetBulkTenths }: { size: number; weight: number; dryBulk: number; wetBulkTenths?: number }) {
+export function FillRing({ size, weight, dryBulk, wetBulkTenths }: { size: number; weight: number; dryBulk: number; wetBulkTenths?: number }) {
   const r = size / 2 - 6;
   const c = 2 * Math.PI * r;
   const zone = zoneOf(weight, dryBulk);
@@ -103,7 +103,7 @@ export function Washer({ s, spinning, liftedId, shaking, bind, onTap, onTapDrum,
           </button>
         </div>
         {bags.length > 0 && (
-          <div className="bag-slots">
+          <div className="bag-slots" data-drop="slots">
             {bags.map((b) => (
               s.bags[b] === 'slot'
                 ? <Bag key={b} s={s} bag={b} size={56} lifted={liftedId === `bag:${b}`} shaking={shaking === `bag:${b}`}

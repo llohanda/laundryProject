@@ -55,13 +55,11 @@ interface PopoverProps {
   s: LevelState;
   bag: BagId;
   onTakeOut(id: InstanceId): void;
-  onMoveBag(bag: BagId, to: 'slot' | 'drum'): void;
   onClose(): void;
 }
 
-/** What is in a bag; tap an item to send it to the floor, and move the bag in or out of the drum. */
-export function BagPopover({ s, bag, onTakeOut, onMoveBag, onClose }: PopoverProps) {
-  const inDrum = s.bags[bag] === 'drum';
+/** What is in a bag; tap an item to send it to the floor. The bag itself moves only by dragging. */
+export function BagPopover({ s, bag, onTakeOut, onClose }: PopoverProps) {
   return (
     <div className="popover-backdrop" onClick={onClose}>
       <div className="bag-popover" role="dialog" aria-label={t('level.bagContents', { n: bag })}
@@ -79,16 +77,6 @@ export function BagPopover({ s, bag, onTakeOut, onMoveBag, onClose }: PopoverPro
           {s.bagOrder[bag].length === 0 && <BagSprite size={44} filled={0} slots={SLOTS} />}
         </div>
         <div className="bag-popover-actions">
-          <button type="button" className="icon-button round"
-            aria-label={t(inDrum ? 'level.bagFromDrum' : 'level.bagToDrum')}
-            onClick={() => onMoveBag(bag, inDrum ? 'slot' : 'drum')}>
-            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-              <circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" strokeWidth="2.5" />
-              {inDrum
-                ? <path d="M14 18 L14 6 M9 10 L14 5 L19 10" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-                : <path d="M14 4 L14 16 M9 12 L14 17 L19 12" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />}
-            </svg>
-          </button>
           <button type="button" className="icon-button round" aria-label={t('level.close')} onClick={onClose}>
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />

@@ -117,11 +117,11 @@
       },
       "expect": {
         "weight": 44,
-        "dryBulk": 82,
-        "wetBulkTenths": 1284,
-        "zone": "good",
+        "dryBulk": 68,
+        "wetBulkTenths": 1004,
+        "zone": "light",
         "jam": true,
-        "costMs": 11467,
+        "costMs": 10533,
         "violations": [],
         "illegal": []
       }
@@ -407,7 +407,7 @@
       }
     },
     {
-      "name": "3-3 puffer in dirty load (jam + lint)",
+      "name": "3-3 puffer in dirty load (lint; round 2: the lighter puffer no longer jams it)",
       "load": {
         "items": [
           "puffer_navy",
@@ -420,11 +420,11 @@
       },
       "expect": {
         "weight": 28,
-        "dryBulk": 64,
-        "wetBulkTenths": 1040,
+        "dryBulk": 50,
+        "wetBulkTenths": 760,
         "zone": "light",
-        "jam": true,
-        "costMs": 10267,
+        "jam": false,
+        "costMs": 9333,
         "violations": [
           [
             "COLOR_LINT",
@@ -1187,7 +1187,7 @@
       "levelId": "2-3",
       "itemCount": 19,
       "multiplierTenths": 14,
-      "sumCostMs": 32666,
+      "sumCostMs": 31733,
       "parSeconds": 126
     },
     {
@@ -1208,8 +1208,8 @@
       "levelId": "3-3",
       "itemCount": 19,
       "multiplierTenths": 13,
-      "sumCostMs": 40000,
-      "parSeconds": 127
+      "sumCostMs": 39066,
+      "parSeconds": 126
     },
     {
       "levelId": "4-1",
@@ -1229,8 +1229,8 @@
       "levelId": "4-3",
       "itemCount": 25,
       "multiplierTenths": 12,
-      "sumCostMs": 37600,
-      "parSeconds": 140
+      "sumCostMs": 36667,
+      "parSeconds": 139
     }
   ],
   "noReuseAlternative43": [
@@ -1821,27 +1821,25 @@
           "towel_white",
           "towel_pastel",
           "tee_white",
-          "tee_mint",
           "jeans_blue",
           "hoodie_navy",
           "towel_navy",
-          "tee_black",
-          "tee_grey"
+          "tee_black"
         ],
         "bags": []
       },
       "expect": {
-        "wetBulkTenths": 1156,
+        "wetBulkTenths": 1056,
         "zone": "heavy",
         "slowest": "slow",
-        "costMs": 30240,
+        "costMs": 35585,
         "damp": false,
         "violations": [],
         "illegal": []
       }
     },
     {
-      "name": "6-3 puffer alone: exactly a third",
+      "name": "6-3 puffer alone: just under a third",
       "run": {
         "items": [
           "puffer_navy"
@@ -1849,10 +1847,10 @@
         "bags": []
       },
       "expect": {
-        "wetBulkTenths": 800,
+        "wetBulkTenths": 520,
         "zone": "good",
         "slowest": "slow",
-        "costMs": 16000,
+        "costMs": 14600,
         "damp": false,
         "violations": [],
         "illegal": []
@@ -1868,10 +1866,10 @@
         "bags": []
       },
       "expect": {
-        "wetBulkTenths": 980,
+        "wetBulkTenths": 700,
         "zone": "heavy",
         "slowest": "slow",
-        "costMs": 23200,
+        "costMs": 21345,
         "damp": false,
         "violations": [],
         "illegal": []
@@ -1898,7 +1896,7 @@
       }
     },
     {
-      "name": "packed: 161.6 wet comes out damp",
+      "name": "packed: 147.2 wet comes out damp",
       "run": {
         "items": [
           "jeans_blue",
@@ -1909,16 +1907,15 @@
           "hoodie_navy",
           "hoodie_navy",
           "hoodie_navy",
-          "towel_navy",
           "towel_navy"
         ],
         "bags": []
       },
       "expect": {
-        "wetBulkTenths": 1616,
+        "wetBulkTenths": 1472,
         "zone": "packed",
         "slowest": "slow",
-        "costMs": 48640,
+        "costMs": 52225,
         "damp": true,
         "violations": [],
         "illegal": []
@@ -1940,7 +1937,7 @@
         "wetBulkTenths": 2800,
         "zone": "packed",
         "slowest": "slow",
-        "costMs": 96000,
+        "costMs": 105345,
         "damp": true,
         "violations": [],
         "illegal": [
@@ -2004,64 +2001,64 @@
       "costMs": 6000
     },
     {
-      "wetBulkTenths": 580,
+      "wetBulkTenths": 530,
       "slowest": "slow",
-      "costMs": 14900
+      "costMs": 14650
     },
     {
-      "wetBulkTenths": 800,
+      "wetBulkTenths": 533,
       "slowest": "slow",
-      "costMs": 16000
+      "costMs": 14665
     },
     {
-      "wetBulkTenths": 801,
+      "wetBulkTenths": 534,
       "slowest": "slow",
-      "costMs": 16040
+      "costMs": 14705
     },
     {
-      "wetBulkTenths": 1156,
+      "wetBulkTenths": 1056,
       "slowest": "slow",
-      "costMs": 30240
+      "costMs": 35585
+    },
+    {
+      "wetBulkTenths": 1067,
+      "slowest": "normal",
+      "costMs": 33025
+    },
+    {
+      "wetBulkTenths": 1068,
+      "slowest": "normal",
+      "costMs": 33065
     },
     {
       "wetBulkTenths": 1600,
-      "slowest": "normal",
-      "costMs": 45000
-    },
-    {
-      "wetBulkTenths": 1601,
-      "slowest": "normal",
-      "costMs": 45040
-    },
-    {
-      "wetBulkTenths": 2400,
       "slowest": "quick",
-      "costMs": 74000
+      "costMs": 51345
     }
   ],
   "dryerZones": [
     {
-      "wetBulkTenths": 800,
+      "wetBulkTenths": 533,
       "zone": "good"
     },
     {
-      "wetBulkTenths": 801,
+      "wetBulkTenths": 534,
       "zone": "heavy"
+    },
+    {
+      "wetBulkTenths": 1067,
+      "zone": "heavy"
+    },
+    {
+      "wetBulkTenths": 1068,
+      "zone": "packed"
     },
     {
       "wetBulkTenths": 1600,
-      "zone": "heavy"
+      "zone": "packed"
     },
     {
       "wetBulkTenths": 1601,
-      "zone": "packed"
-    },
-    {
-      "wetBulkTenths": 2400,
-      "zone": "packed"
-    },
-    {
-      "wetBulkTenths": 2401,
       "zone": "over"
     }
   ],
@@ -2098,12 +2095,12 @@
   "winterPar": [
     {
       "levelId": "5-1",
-      "itemCount": 10,
+      "itemCount": 8,
       "multiplierTenths": 16,
-      "makespanMs": 39113,
+      "makespanMs": 38280,
       "peakSpots": 0,
       "peakClips": 0,
-      "parSeconds": 119
+      "parSeconds": 105
     },
     {
       "levelId": "5-2",
@@ -2137,7 +2134,7 @@
       "itemCount": 16,
       "multiplierTenths": 13,
       "makespanMs": 90533,
-      "peakSpots": 4,
+      "peakSpots": 5,
       "peakClips": 1,
       "parSeconds": 187
     },
@@ -2146,7 +2143,7 @@
       "itemCount": 21,
       "multiplierTenths": 12,
       "makespanMs": 89267,
-      "peakSpots": 4,
+      "peakSpots": 5,
       "peakClips": 1,
       "parSeconds": 202
     }
@@ -2182,145 +2179,121 @@
         },
         {
           "t": 3500,
-          "type": "place",
-          "item": "tee_mint#1",
-          "to": "drum"
+          "type": "start",
+          "cycleCostMs": 9000
         },
         {
           "t": 4200,
-          "type": "start",
-          "cycleCostMs": 9333
-        },
-        {
-          "t": 4900,
           "type": "unload",
           "machine": "washer",
-          "waitMs": 8633
+          "waitMs": 8300
         },
         {
-          "t": 14233,
+          "t": 13200,
           "type": "place",
           "item": "hoodie_white#1",
           "to": "dryer"
         },
         {
-          "t": 14933,
+          "t": 13900,
           "type": "place",
           "item": "towel_white#1",
           "to": "dryer"
         },
         {
-          "t": 15633,
+          "t": 14600,
           "type": "place",
           "item": "towel_pastel#1",
           "to": "dryer"
         },
         {
-          "t": 16333,
+          "t": 15300,
           "type": "place",
           "item": "tee_white#1",
           "to": "dryer"
         },
         {
-          "t": 17033,
-          "type": "place",
-          "item": "tee_mint#1",
-          "to": "dryer"
-        },
-        {
-          "t": 17733,
+          "t": 16000,
           "type": "startDryer",
-          "dryerCostMs": 14900
+          "dryerCostMs": 14650
         },
         {
-          "t": 18433,
+          "t": 16700,
           "type": "place",
           "item": "jeans_blue#1",
           "to": "drum"
         },
         {
-          "t": 19133,
+          "t": 17400,
           "type": "place",
           "item": "hoodie_navy#1",
           "to": "drum"
         },
         {
-          "t": 19833,
+          "t": 18100,
           "type": "place",
           "item": "towel_navy#1",
           "to": "drum"
         },
         {
-          "t": 20533,
+          "t": 18800,
           "type": "place",
           "item": "tee_black#1",
           "to": "drum"
         },
         {
-          "t": 21233,
-          "type": "place",
-          "item": "tee_grey#1",
-          "to": "drum"
-        },
-        {
-          "t": 21933,
+          "t": 19500,
           "type": "start",
-          "cycleCostMs": 9467
+          "cycleCostMs": 9133
         },
         {
-          "t": 22633,
+          "t": 20200,
           "type": "unload",
           "machine": "washer",
-          "waitMs": 8767
+          "waitMs": 8433
         },
         {
-          "t": 32100,
+          "t": 29333,
           "type": "unload",
           "machine": "dryer",
-          "waitMs": 533
+          "waitMs": 1317
         },
         {
-          "t": 33333,
+          "t": 31350,
           "type": "place",
           "item": "jeans_blue#1",
           "to": "dryer"
         },
         {
-          "t": 34033,
+          "t": 32050,
           "type": "place",
           "item": "hoodie_navy#1",
           "to": "dryer"
         },
         {
-          "t": 34733,
+          "t": 32750,
           "type": "place",
           "item": "towel_navy#1",
           "to": "dryer"
         },
         {
-          "t": 35433,
+          "t": 33450,
           "type": "place",
           "item": "tee_black#1",
           "to": "dryer"
         },
         {
-          "t": 36133,
-          "type": "place",
-          "item": "tee_grey#1",
-          "to": "dryer"
-        },
-        {
-          "t": 36833,
+          "t": 34150,
           "type": "startDryer",
-          "dryerCostMs": 14880
+          "dryerCostMs": 14630
         },
         {
-          "t": 37533,
+          "t": 34850,
           "type": "finish",
-          "waitMs": 14180
+          "waitMs": 13930
         },
         {
-          "t": 51713,
+          "t": 48780,
           "type": "levelEnd",
           "outcome": "finished"
         }
@@ -2328,20 +2301,20 @@
       "expect": {
         "outcome": "finished",
         "stars": 3,
-        "totalTimeMs": 51713,
+        "totalTimeMs": 48780,
         "loads": 2,
         "violations": [],
         "dryerRuns": [
           {
-            "wetBulkTenths": 580,
+            "wetBulkTenths": 530,
             "zone": "good",
-            "costMs": 14900,
+            "costMs": 14650,
             "damp": false
           },
           {
-            "wetBulkTenths": 576,
+            "wetBulkTenths": 526,
             "zone": "good",
-            "costMs": 14880,
+            "costMs": 14630,
             "damp": false
           }
         ],
@@ -2365,18 +2338,6 @@
             "ballooned": false
           },
           "tee_black#1": {
-            "shape": "normal",
-            "tint": "none",
-            "ruined": false,
-            "ballooned": false
-          },
-          "tee_grey#1": {
-            "shape": "normal",
-            "tint": "none",
-            "ruined": false,
-            "ballooned": false
-          },
-          "tee_mint#1": {
             "shape": "normal",
             "tint": "none",
             "ruined": false,
@@ -3433,25 +3394,25 @@
         {
           "t": 43033,
           "type": "place",
-          "item": "sport_tee_white#1",
+          "item": "tee_white#1",
           "to": "rack"
         },
         {
           "t": 43733,
+          "type": "place",
+          "item": "sport_tee_white#1",
+          "to": "rack"
+        },
+        {
+          "t": 44433,
           "type": "unload",
           "machine": "dryer",
           "waitMs": 0
         },
         {
-          "t": 44433,
-          "type": "place",
-          "item": "sheet_white#1",
-          "to": "dryer"
-        },
-        {
           "t": 45133,
           "type": "place",
-          "item": "tee_white#1",
+          "item": "sheet_white#1",
           "to": "dryer"
         },
         {
@@ -3468,7 +3429,7 @@
         {
           "t": 47233,
           "type": "startDryer",
-          "dryerCostMs": 14710
+          "dryerCostMs": 14460
         },
         {
           "t": 47933,
@@ -3495,9 +3456,9 @@
             "damp": false
           },
           {
-            "wetBulkTenths": 542,
+            "wetBulkTenths": 492,
             "zone": "good",
-            "costMs": 14710,
+            "costMs": 14460,
             "damp": false
           }
         ],
@@ -3744,229 +3705,234 @@
         {
           "t": 26067,
           "type": "place",
-          "item": "leggings_black#1",
+          "item": "jacket_navy#1",
           "to": "drum"
         },
         {
           "t": 26767,
           "type": "place",
-          "item": "sport_tee_black#1",
+          "item": "leggings_black#1",
           "to": "drum"
         },
         {
           "t": 27467,
           "type": "place",
-          "item": "beanie_navy#1",
-          "to": "bag:1"
+          "item": "sport_tee_black#1",
+          "to": "drum"
         },
         {
           "t": 28167,
           "type": "place",
-          "item": "sock_black#1",
+          "item": "beanie_navy#1",
           "to": "bag:1"
         },
         {
           "t": 28867,
           "type": "place",
-          "item": "sock_black#2",
+          "item": "sock_black#1",
           "to": "bag:1"
         },
         {
           "t": 29567,
+          "type": "place",
+          "item": "sock_black#2",
+          "to": "bag:1"
+        },
+        {
+          "t": 30267,
           "type": "bagToDrum",
           "bag": 1
         },
         {
-          "t": 30267,
+          "t": 30967,
           "type": "start",
-          "cycleCostMs": 9133
+          "cycleCostMs": 10333
         },
         {
-          "t": 30967,
+          "t": 31667,
           "type": "unload",
           "machine": "washer",
-          "waitMs": 8433
+          "waitMs": 9633
         },
         {
-          "t": 40100,
+          "t": 42000,
+          "type": "shake",
+          "item": "flannel_red#1"
+        },
+        {
+          "t": 42700,
+          "type": "place",
+          "item": "flannel_red#1",
+          "to": "rack"
+        },
+        {
+          "t": 43400,
           "type": "place",
           "item": "leggings_black#1",
           "to": "rack"
         },
         {
-          "t": 40800,
+          "t": 44100,
           "type": "place",
           "item": "sport_tee_black#1",
           "to": "rack"
         },
         {
-          "t": 41500,
+          "t": 44800,
           "type": "openBag",
           "bag": 1
         },
         {
-          "t": 42200,
+          "t": 45500,
           "type": "place",
           "item": "beanie_navy#1",
           "to": "rack"
         },
         {
-          "t": 42900,
+          "t": 46200,
           "type": "unload",
           "machine": "dryer",
           "waitMs": 0
         },
         {
-          "t": 43600,
-          "type": "place",
-          "item": "flannel_red#1",
-          "to": "dryer"
-        },
-        {
-          "t": 44300,
+          "t": 46900,
           "type": "place",
           "item": "jeans_blue#1",
           "to": "dryer"
         },
         {
-          "t": 45000,
+          "t": 47600,
           "type": "place",
           "item": "towel_navy#1",
           "to": "dryer"
         },
         {
-          "t": 45700,
+          "t": 48300,
+          "type": "place",
+          "item": "jacket_navy#1",
+          "to": "dryer"
+        },
+        {
+          "t": 49000,
           "type": "bagToDryer",
           "bag": 1
         },
         {
-          "t": 46400,
+          "t": 49700,
           "type": "startDryer",
-          "dryerCostMs": 14020
+          "dryerCostMs": 14520
         },
         {
-          "t": 47100,
+          "t": 50400,
           "type": "place",
           "item": "rag_grey#1",
           "to": "drum"
         },
         {
-          "t": 47800,
+          "t": 51100,
           "type": "place",
           "item": "rag_blue#1",
           "to": "drum"
         },
         {
-          "t": 48500,
+          "t": 51800,
           "type": "place",
           "item": "rag_white#1",
           "to": "drum"
         },
         {
-          "t": 49200,
+          "t": 52500,
           "type": "place",
           "item": "jacket_white#1",
           "to": "drum"
         },
         {
-          "t": 49900,
+          "t": 53200,
           "type": "start",
           "cycleCostMs": 7600
         },
         {
-          "t": 50600,
+          "t": 53900,
           "type": "unload",
           "machine": "washer",
           "waitMs": 6900
         },
         {
-          "t": 58200,
+          "t": 61500,
           "type": "unload",
           "machine": "dryer",
-          "waitMs": 2220
+          "waitMs": 2720
         },
         {
-          "t": 61120,
+          "t": 64920,
           "type": "place",
           "item": "rag_grey#1",
           "to": "dryer"
         },
         {
-          "t": 61820,
+          "t": 65620,
           "type": "place",
           "item": "rag_blue#1",
           "to": "dryer"
         },
         {
-          "t": 62520,
+          "t": 66320,
           "type": "place",
           "item": "rag_white#1",
           "to": "dryer"
         },
         {
-          "t": 63220,
+          "t": 67020,
           "type": "place",
           "item": "jacket_white#1",
           "to": "dryer"
         },
         {
-          "t": 63920,
+          "t": 67720,
           "type": "startDryer",
           "dryerCostMs": 10200
         },
         {
-          "t": 64620,
+          "t": 68420,
           "type": "place",
           "item": "puffer_navy#1",
           "to": "drum"
         },
         {
-          "t": 65320,
-          "type": "place",
-          "item": "jacket_navy#1",
-          "to": "drum"
-        },
-        {
-          "t": 66020,
+          "t": 69120,
           "type": "start",
-          "cycleCostMs": 9867
+          "cycleCostMs": 7733
         },
         {
-          "t": 66720,
+          "t": 69820,
           "type": "unload",
           "machine": "washer",
-          "waitMs": 9167
+          "waitMs": 7033
         },
         {
-          "t": 76587,
-          "type": "place",
-          "item": "jacket_navy#1",
-          "to": "rack"
-        },
-        {
-          "t": 77287,
+          "t": 77553,
           "type": "unload",
           "machine": "dryer",
-          "waitMs": 0
+          "waitMs": 367
         },
         {
-          "t": 77987,
+          "t": 78620,
           "type": "place",
           "item": "puffer_navy#1",
           "to": "dryer"
         },
         {
-          "t": 78687,
+          "t": 79320,
           "type": "startDryer",
-          "dryerCostMs": 16000
+          "dryerCostMs": 14600
         },
         {
-          "t": 79387,
+          "t": 80020,
           "type": "finish",
-          "waitMs": 37200
+          "waitMs": 17647
         },
         {
-          "t": 116587,
+          "t": 97667,
           "type": "levelEnd",
           "outcome": "finished"
         }
@@ -3974,7 +3940,7 @@
       "expect": {
         "outcome": "finished",
         "stars": 3,
-        "totalTimeMs": 116587,
+        "totalTimeMs": 97667,
         "loads": 4,
         "violations": [],
         "dryerRuns": [
@@ -3985,9 +3951,9 @@
             "damp": false
           },
           {
-            "wetBulkTenths": 404,
+            "wetBulkTenths": 504,
             "zone": "good",
-            "costMs": 14020,
+            "costMs": 14520,
             "damp": false
           },
           {
@@ -3997,9 +3963,9 @@
             "damp": false
           },
           {
-            "wetBulkTenths": 800,
+            "wetBulkTenths": 520,
             "zone": "good",
-            "costMs": 16000,
+            "costMs": 14600,
             "damp": false
           }
         ],
@@ -5238,6 +5204,907 @@
       }
     },
     {
+      "name": "4-1 parallel washer: par plan with overlap at 0.7 s per action",
+      "levelId": "4-1",
+      "events": [
+        {
+          "t": 700,
+          "type": "place",
+          "item": "sock_white#1",
+          "to": "bag:1"
+        },
+        {
+          "t": 1400,
+          "type": "place",
+          "item": "sock_white#2",
+          "to": "bag:1"
+        },
+        {
+          "t": 2100,
+          "type": "place",
+          "item": "undies_white#1",
+          "to": "bag:1"
+        },
+        {
+          "t": 2800,
+          "type": "place",
+          "item": "tee_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 3500,
+          "type": "place",
+          "item": "hoodie_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 4200,
+          "type": "bagToDrum",
+          "bag": 1
+        },
+        {
+          "t": 4900,
+          "type": "start",
+          "cycleCostMs": 7800
+        },
+        {
+          "t": 5600,
+          "type": "place",
+          "item": "sock_black#1",
+          "to": "bag:2"
+        },
+        {
+          "t": 6300,
+          "type": "place",
+          "item": "sock_black#2",
+          "to": "bag:2"
+        },
+        {
+          "t": 7000,
+          "type": "place",
+          "item": "undies_black#1",
+          "to": "bag:2"
+        },
+        {
+          "t": 7700,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 5000
+        },
+        {
+          "t": 13400,
+          "type": "place",
+          "item": "jeans_blue#1",
+          "to": "drum"
+        },
+        {
+          "t": 14100,
+          "type": "place",
+          "item": "shirt_black#1",
+          "to": "drum"
+        },
+        {
+          "t": 14800,
+          "type": "place",
+          "item": "tee_black#1",
+          "to": "drum"
+        },
+        {
+          "t": 15500,
+          "type": "bagToDrum",
+          "bag": 2
+        },
+        {
+          "t": 16200,
+          "type": "start",
+          "cycleCostMs": 8067
+        },
+        {
+          "t": 16900,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 7367
+        },
+        {
+          "t": 24967,
+          "type": "finish",
+          "waitMs": 0
+        },
+        {
+          "t": 24967,
+          "type": "levelEnd",
+          "outcome": "finished"
+        }
+      ],
+      "expect": {
+        "outcome": "finished",
+        "stars": 3,
+        "totalTimeMs": 24967,
+        "loads": 2,
+        "violations": [],
+        "dryerRuns": [],
+        "consequences": {
+          "hoodie_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "jeans_blue#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "shirt_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_black#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_white#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "tee_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "tee_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "undies_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "undies_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          }
+        }
+      }
+    },
+    {
+      "name": "4-2 parallel washer: par plan with overlap at 0.7 s per action",
+      "levelId": "4-2",
+      "events": [
+        {
+          "t": 700,
+          "type": "place",
+          "item": "undies_white#1",
+          "to": "bag:1"
+        },
+        {
+          "t": 1400,
+          "type": "place",
+          "item": "undies_white#2",
+          "to": "bag:1"
+        },
+        {
+          "t": 2100,
+          "type": "place",
+          "item": "sock_white#1",
+          "to": "bag:1"
+        },
+        {
+          "t": 2800,
+          "type": "place",
+          "item": "sock_white#2",
+          "to": "bag:1"
+        },
+        {
+          "t": 3500,
+          "type": "place",
+          "item": "tee_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 4200,
+          "type": "place",
+          "item": "hoodie_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 4900,
+          "type": "place",
+          "item": "sheet_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 5600,
+          "type": "bagToDrum",
+          "bag": 1
+        },
+        {
+          "t": 6300,
+          "type": "start",
+          "cycleCostMs": 9533
+        },
+        {
+          "t": 7000,
+          "type": "place",
+          "item": "undies_black#1",
+          "to": "bag:2"
+        },
+        {
+          "t": 7700,
+          "type": "place",
+          "item": "sock_black#1",
+          "to": "bag:2"
+        },
+        {
+          "t": 8400,
+          "type": "place",
+          "item": "sock_black#2",
+          "to": "bag:2"
+        },
+        {
+          "t": 9100,
+          "type": "place",
+          "item": "sock_worn_navy#1",
+          "to": "bag:2"
+        },
+        {
+          "t": 9800,
+          "type": "place",
+          "item": "sock_worn_navy#2",
+          "to": "bag:2"
+        },
+        {
+          "t": 10500,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 5333
+        },
+        {
+          "t": 16533,
+          "type": "place",
+          "item": "hoodie_navy#1",
+          "to": "drum"
+        },
+        {
+          "t": 17233,
+          "type": "place",
+          "item": "jeans_blue#1",
+          "to": "drum"
+        },
+        {
+          "t": 17933,
+          "type": "place",
+          "item": "shirt_black#1",
+          "to": "drum"
+        },
+        {
+          "t": 18633,
+          "type": "bagToDrum",
+          "bag": 2
+        },
+        {
+          "t": 19333,
+          "type": "start",
+          "cycleCostMs": 8933
+        },
+        {
+          "t": 20033,
+          "type": "place",
+          "item": "undies_worn#1",
+          "to": "bag:1"
+        },
+        {
+          "t": 20733,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 7533
+        },
+        {
+          "t": 28966,
+          "type": "place",
+          "item": "rag_grey#1",
+          "to": "drum"
+        },
+        {
+          "t": 29666,
+          "type": "place",
+          "item": "rag_blue#1",
+          "to": "drum"
+        },
+        {
+          "t": 30366,
+          "type": "place",
+          "item": "jacket_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 31066,
+          "type": "place",
+          "item": "jeans_lightwash#1",
+          "to": "drum"
+        },
+        {
+          "t": 31766,
+          "type": "place",
+          "item": "trousers_black#1",
+          "to": "drum"
+        },
+        {
+          "t": 32466,
+          "type": "bagToDrum",
+          "bag": 1
+        },
+        {
+          "t": 33166,
+          "type": "start",
+          "cycleCostMs": 9333
+        },
+        {
+          "t": 33866,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 8633
+        },
+        {
+          "t": 43199,
+          "type": "finish",
+          "waitMs": 0
+        },
+        {
+          "t": 43199,
+          "type": "levelEnd",
+          "outcome": "finished"
+        }
+      ],
+      "expect": {
+        "outcome": "finished",
+        "stars": 3,
+        "totalTimeMs": 43199,
+        "loads": 3,
+        "violations": [],
+        "dryerRuns": [],
+        "consequences": {
+          "hoodie_navy#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "hoodie_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "jacket_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "jeans_blue#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "jeans_lightwash#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "rag_blue#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "rag_grey#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sheet_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "shirt_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_black#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_white#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_worn_navy#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_worn_navy#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "tee_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "trousers_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "undies_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "undies_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "undies_white#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "undies_worn#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          }
+        }
+      }
+    },
+    {
+      "name": "4-3 parallel washer: par plan with overlap at 0.7 s per action",
+      "levelId": "4-3",
+      "events": [
+        {
+          "t": 700,
+          "type": "place",
+          "item": "sock_white#1",
+          "to": "bag:1"
+        },
+        {
+          "t": 1400,
+          "type": "place",
+          "item": "sock_white#2",
+          "to": "bag:1"
+        },
+        {
+          "t": 2100,
+          "type": "place",
+          "item": "undies_white#1",
+          "to": "bag:1"
+        },
+        {
+          "t": 2800,
+          "type": "place",
+          "item": "duvet_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 3500,
+          "type": "place",
+          "item": "hoodie_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 4200,
+          "type": "place",
+          "item": "tee_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 4900,
+          "type": "bagToDrum",
+          "bag": 1
+        },
+        {
+          "t": 5600,
+          "type": "start",
+          "cycleCostMs": 9667
+        },
+        {
+          "t": 6300,
+          "type": "place",
+          "item": "sock_black#1",
+          "to": "bag:2"
+        },
+        {
+          "t": 7000,
+          "type": "place",
+          "item": "sock_black#2",
+          "to": "bag:2"
+        },
+        {
+          "t": 7700,
+          "type": "place",
+          "item": "sock_black#3",
+          "to": "bag:2"
+        },
+        {
+          "t": 8400,
+          "type": "place",
+          "item": "sock_black#4",
+          "to": "bag:2"
+        },
+        {
+          "t": 9100,
+          "type": "place",
+          "item": "undies_black#1",
+          "to": "bag:2"
+        },
+        {
+          "t": 9800,
+          "type": "place",
+          "item": "undies_black#2",
+          "to": "bag:2"
+        },
+        {
+          "t": 10500,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 4767
+        },
+        {
+          "t": 15967,
+          "type": "place",
+          "item": "curtain_dark#1",
+          "to": "drum"
+        },
+        {
+          "t": 16667,
+          "type": "place",
+          "item": "shirt_black#1",
+          "to": "drum"
+        },
+        {
+          "t": 17367,
+          "type": "place",
+          "item": "tee_red#1",
+          "to": "drum"
+        },
+        {
+          "t": 18067,
+          "type": "place",
+          "item": "towel_navy#1",
+          "to": "drum"
+        },
+        {
+          "t": 18767,
+          "type": "place",
+          "item": "jeans_lightwash#1",
+          "to": "drum"
+        },
+        {
+          "t": 19467,
+          "type": "bagToDrum",
+          "bag": 2
+        },
+        {
+          "t": 20167,
+          "type": "start",
+          "cycleCostMs": 10733
+        },
+        {
+          "t": 20867,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 10033
+        },
+        {
+          "t": 31600,
+          "type": "place",
+          "item": "rag_grey#1",
+          "to": "drum"
+        },
+        {
+          "t": 32300,
+          "type": "place",
+          "item": "rag_blue#1",
+          "to": "drum"
+        },
+        {
+          "t": 33000,
+          "type": "place",
+          "item": "rag_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 33700,
+          "type": "place",
+          "item": "jacket_white#1",
+          "to": "drum"
+        },
+        {
+          "t": 34400,
+          "type": "start",
+          "cycleCostMs": 7600
+        },
+        {
+          "t": 35100,
+          "type": "place",
+          "item": "sock_worn_navy#1",
+          "to": "bag:1"
+        },
+        {
+          "t": 35800,
+          "type": "place",
+          "item": "sock_worn_navy#2",
+          "to": "bag:1"
+        },
+        {
+          "t": 36500,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 5500
+        },
+        {
+          "t": 42700,
+          "type": "place",
+          "item": "puffer_navy#1",
+          "to": "drum"
+        },
+        {
+          "t": 43400,
+          "type": "place",
+          "item": "trousers_black#1",
+          "to": "drum"
+        },
+        {
+          "t": 44100,
+          "type": "bagToDrum",
+          "bag": 1
+        },
+        {
+          "t": 44800,
+          "type": "start",
+          "cycleCostMs": 8667
+        },
+        {
+          "t": 45500,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 7967
+        },
+        {
+          "t": 54167,
+          "type": "finish",
+          "waitMs": 0
+        },
+        {
+          "t": 54167,
+          "type": "levelEnd",
+          "outcome": "finished"
+        }
+      ],
+      "expect": {
+        "outcome": "finished",
+        "stars": 3,
+        "totalTimeMs": 54167,
+        "loads": 4,
+        "violations": [],
+        "dryerRuns": [],
+        "consequences": {
+          "curtain_dark#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "duvet_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "hoodie_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "jacket_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "jeans_lightwash#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "puffer_navy#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "rag_blue#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "rag_grey#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "rag_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "shirt_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_black#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_black#3": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_black#4": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_white#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_worn_navy#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "sock_worn_navy#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "tee_red#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "tee_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "towel_navy#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "trousers_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "undies_black#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "undies_black#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "undies_white#1": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          }
+        }
+      }
+    },
+    {
       "name": "packed dryer run comes out damp, then dries again",
       "level": {
         "id": "x-packed",
@@ -5259,15 +6126,15 @@
           },
           {
             "id": "hoodie_navy",
-            "count": 4
+            "count": 2
           },
           {
-            "id": "towel_navy",
-            "count": 2
+            "id": "tee_black",
+            "count": 4
           }
         ],
         "par": {
-          "seconds": 113,
+          "seconds": 112,
           "multiplierTenths": 14,
           "minLoads": 2,
           "solution": [
@@ -5276,8 +6143,8 @@
                 "jeans_blue",
                 "jeans_blue",
                 "hoodie_navy",
-                "hoodie_navy",
-                "towel_navy"
+                "tee_black",
+                "tee_black"
               ],
               "bags": [],
               "dryer": {
@@ -5285,8 +6152,8 @@
                   "jeans_blue",
                   "jeans_blue",
                   "hoodie_navy",
-                  "hoodie_navy",
-                  "towel_navy"
+                  "tee_black",
+                  "tee_black"
                 ],
                 "bags": []
               },
@@ -5297,8 +6164,8 @@
                 "jeans_blue",
                 "jeans_blue",
                 "hoodie_navy",
-                "hoodie_navy",
-                "towel_navy"
+                "tee_black",
+                "tee_black"
               ],
               "bags": [],
               "dryer": {
@@ -5306,8 +6173,8 @@
                   "jeans_blue",
                   "jeans_blue",
                   "hoodie_navy",
-                  "hoodie_navy",
-                  "towel_navy"
+                  "tee_black",
+                  "tee_black"
                 ],
                 "bags": []
               },
@@ -5338,156 +6205,156 @@
         {
           "t": 2000,
           "type": "place",
-          "item": "hoodie_navy#2",
+          "item": "tee_black#1",
           "to": "drum"
         },
         {
           "t": 2500,
           "type": "place",
-          "item": "towel_navy#1",
+          "item": "tee_black#2",
           "to": "drum"
         },
         {
           "t": 3000,
           "type": "start",
-          "cycleCostMs": 10800
+          "cycleCostMs": 9600
         },
         {
           "t": 3500,
           "type": "unload",
           "machine": "washer",
-          "waitMs": 10300
+          "waitMs": 9100
         },
         {
-          "t": 14300,
+          "t": 13100,
           "type": "place",
           "item": "jeans_blue#1",
           "to": "dryer"
         },
         {
-          "t": 14800,
+          "t": 13600,
           "type": "place",
           "item": "jeans_blue#2",
           "to": "dryer"
         },
         {
-          "t": 15300,
+          "t": 14100,
           "type": "place",
           "item": "hoodie_navy#1",
           "to": "dryer"
         },
         {
-          "t": 15800,
+          "t": 14600,
+          "type": "place",
+          "item": "tee_black#1",
+          "to": "dryer"
+        },
+        {
+          "t": 15100,
+          "type": "place",
+          "item": "tee_black#2",
+          "to": "dryer"
+        },
+        {
+          "t": 15600,
+          "type": "place",
+          "item": "jeans_blue#3",
+          "to": "drum"
+        },
+        {
+          "t": 16100,
+          "type": "place",
+          "item": "jeans_blue#4",
+          "to": "drum"
+        },
+        {
+          "t": 16600,
+          "type": "place",
+          "item": "hoodie_navy#2",
+          "to": "drum"
+        },
+        {
+          "t": 17100,
+          "type": "place",
+          "item": "tee_black#3",
+          "to": "drum"
+        },
+        {
+          "t": 17600,
+          "type": "place",
+          "item": "tee_black#4",
+          "to": "drum"
+        },
+        {
+          "t": 18100,
+          "type": "start",
+          "cycleCostMs": 9600
+        },
+        {
+          "t": 18600,
+          "type": "unload",
+          "machine": "washer",
+          "waitMs": 9100
+        },
+        {
+          "t": 28200,
+          "type": "place",
+          "item": "jeans_blue#3",
+          "to": "dryer"
+        },
+        {
+          "t": 28700,
+          "type": "place",
+          "item": "jeans_blue#4",
+          "to": "dryer"
+        },
+        {
+          "t": 29200,
           "type": "place",
           "item": "hoodie_navy#2",
           "to": "dryer"
         },
         {
-          "t": 16300,
+          "t": 29700,
           "type": "place",
-          "item": "towel_navy#1",
+          "item": "tee_black#3",
           "to": "dryer"
         },
         {
-          "t": 16800,
+          "t": 30200,
           "type": "place",
-          "item": "jeans_blue#3",
-          "to": "drum"
-        },
-        {
-          "t": 17300,
-          "type": "place",
-          "item": "jeans_blue#4",
-          "to": "drum"
-        },
-        {
-          "t": 17800,
-          "type": "place",
-          "item": "hoodie_navy#3",
-          "to": "drum"
-        },
-        {
-          "t": 18300,
-          "type": "place",
-          "item": "hoodie_navy#4",
-          "to": "drum"
-        },
-        {
-          "t": 18800,
-          "type": "place",
-          "item": "towel_navy#2",
-          "to": "drum"
-        },
-        {
-          "t": 19300,
-          "type": "start",
-          "cycleCostMs": 10800
-        },
-        {
-          "t": 19800,
-          "type": "unload",
-          "machine": "washer",
-          "waitMs": 10300
-        },
-        {
-          "t": 30600,
-          "type": "place",
-          "item": "jeans_blue#3",
+          "item": "tee_black#4",
           "to": "dryer"
         },
         {
-          "t": 31100,
-          "type": "place",
-          "item": "jeans_blue#4",
-          "to": "dryer"
-        },
-        {
-          "t": 31600,
-          "type": "place",
-          "item": "hoodie_navy#3",
-          "to": "dryer"
-        },
-        {
-          "t": 32100,
-          "type": "place",
-          "item": "hoodie_navy#4",
-          "to": "dryer"
-        },
-        {
-          "t": 32600,
-          "type": "place",
-          "item": "towel_navy#2",
-          "to": "dryer"
-        },
-        {
-          "t": 33100,
+          "t": 30700,
           "type": "startDryer",
-          "dryerCostMs": 48640
+          "dryerCostMs": 39105
         },
         {
-          "t": 33600,
+          "t": 31200,
           "type": "unload",
           "machine": "dryer",
-          "waitMs": 48140
+          "waitMs": 38605
         },
         {
-          "t": 82240,
+          "t": 70305,
           "type": "place",
-          "item": "towel_navy#1",
+          "item": "hoodie_navy#1",
           "to": "rack"
         },
         {
-          "t": 82740,
+          "t": 70805,
           "type": "startDryer",
-          "dryerCostMs": 42880
+          "dryerCostMs": 31425
         },
         {
-          "t": 83240,
+          "t": 71305,
           "type": "finish",
           "waitMs": 79000
         },
         {
-          "t": 162240,
+          "t": 150305,
           "type": "levelEnd",
           "outcome": "finished"
         }
@@ -5495,20 +6362,20 @@
       "expect": {
         "outcome": "finished",
         "stars": 2,
-        "totalTimeMs": 162240,
+        "totalTimeMs": 150305,
         "loads": 2,
         "violations": [],
         "dryerRuns": [
           {
-            "wetBulkTenths": 1616,
+            "wetBulkTenths": 1144,
             "zone": "packed",
-            "costMs": 48640,
+            "costMs": 39105,
             "damp": true
           },
           {
-            "wetBulkTenths": 1472,
+            "wetBulkTenths": 952,
             "zone": "heavy",
-            "costMs": 42880,
+            "costMs": 31425,
             "damp": false
           }
         ],
@@ -5520,18 +6387,6 @@
             "ballooned": false
           },
           "hoodie_navy#2": {
-            "shape": "normal",
-            "tint": "none",
-            "ruined": false,
-            "ballooned": false
-          },
-          "hoodie_navy#3": {
-            "shape": "normal",
-            "tint": "none",
-            "ruined": false,
-            "ballooned": false
-          },
-          "hoodie_navy#4": {
             "shape": "normal",
             "tint": "none",
             "ruined": false,
@@ -5561,13 +6416,25 @@
             "ruined": false,
             "ballooned": false
           },
-          "towel_navy#1": {
+          "tee_black#1": {
             "shape": "normal",
             "tint": "none",
             "ruined": false,
             "ballooned": false
           },
-          "towel_navy#2": {
+          "tee_black#2": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "tee_black#3": {
+            "shape": "normal",
+            "tint": "none",
+            "ruined": false,
+            "ballooned": false
+          },
+          "tee_black#4": {
             "shape": "normal",
             "tint": "none",
             "ruined": false,

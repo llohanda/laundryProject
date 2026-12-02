@@ -97,7 +97,9 @@ describe.each(content.levels.map((l) => [l.id, l] as const))('level %s', (_id, l
 
   it('has the dryer exactly in Tutorials 5 and 6 (GDD 12.10)', () => {
     expect(level.flags.dryer ?? false).toBe(level.tutorial >= 5);
-    if (level.tutorial < 5) expect(level.flags).toEqual({ showFillRing: level.tutorial >= 2, smallItemLoss: level.flags.smallItemLoss });
+    // Round 2: Tutorial 4 runs the washer in the background (`parallel`); Tutorials 1-3 keep the classic flags.
+    const extra = level.tutorial === 4 ? { parallel: true } : {};
+    if (level.tutorial < 5) expect(level.flags).toEqual({ showFillRing: level.tutorial >= 2, smallItemLoss: level.flags.smallItemLoss, ...extra });
   });
 
   it.runIf(level.flags.dryer)('each wash is dried exactly: dryer run + rack = the wash, dryer a third full (GDD 9.7)', () => {
@@ -175,7 +177,7 @@ describe('fixtures.json', () => {
     expect(fixtures.dryerZones).toHaveLength(6);
     expect(fixtures.rackSpots).toHaveLength(7);
     expect(fixtures.winterPar).toHaveLength(6);
-    expect(fixtures.winterRuns).toHaveLength(11);
+    expect(fixtures.winterRuns).toHaveLength(14);   // 11 winter + 3 parallel-washer runs (round 2)
   });
 
   it('only refers to items and levels that exist', () => {

@@ -99,7 +99,7 @@ export function winterSchedule(defs: Record<string, ItemDef>, level: LevelDef, c
   let peakSpots = 0;
   let peakClips = 0;
   for (const t of new Set(hung.map((h) => h.at))) {
-    const live = hung.filter((h) => h.at <= t && t < h.until);
+    const live = hung.filter((h) => h.at <= t);   // rack items stay until the level ends
     peakSpots = Math.max(peakSpots, live.reduce((n, h) => n + h.spots, 0));
     peakClips = Math.max(peakClips, live.reduce((n, h) => n + h.clips, 0));
   }

@@ -5,7 +5,7 @@ import { content } from '../content';
 import { evaluateLoad, winterReplay, type LevelDef, type RunEvent } from '../engine';
 import { solveWinter } from '../ui/debug';
 import { ShakeDetector } from '../ui/drag';
-import { canStartWasher, createWinterStore, type WinterPayoff } from '../ui/winterStore';
+import { AUTO_FINISH_MS, canStartWasher, createWinterStore, type WinterPayoff } from '../ui/winterStore';
 
 const { itemsById: defs, config: cfg } = content;
 const levelById = (id: string) => content.levels.find((l) => l.id === id)!;
@@ -57,7 +57,7 @@ describe('winter store: the parallel clock (GDD 9.4)', () => {
     const s = store.getState();
     s.interact();
     advance(1000);
-    for (const d of ['hoodie_white', 'towel_white', 'towel_pastel', 'tee_white', 'tee_mint']) s.place(`${d}#1`, 'drum');
+    for (const d of ['hoodie_white', 'towel_white', 'towel_pastel', 'tee_white']) s.place(`${d}#1`, 'drum');
     const cost = evaluateLoad(defs, store.getState().sim.drumLoad(), cfg).cycleCostMs;
     expect(store.getState().startWasher()).toBe(true);
     expect(store.getState().timeMs()).toBe(1000);
@@ -76,6 +76,85 @@ describe('winter store: the parallel clock (GDD 9.4)', () => {
     store.getState().tick();
     expect(store.getState().events.at(-1)).toMatchObject({ type: 'unload', machine: 'washer', waitMs: 0 });
     expect(store.getState().sim.where['tee_white#1']).toBe('washer');
+  });
+});
+
+describe('winter store: skipping and finishing by itself', () => {
+  // One tee: wash it, dry it, then only the dryer is left running.
+  const oneTee: LevelDef = { ...levelById('5-1'), items: [{ id: 'tee_white', count: 1 }] };
+  const toDryer = (store: ReturnType<typeof setup>['store']) => {
+    store.getState().place('tee_white#1', 'drum');
+    store.getState().startWasher();
+    store.getState().unload('washer');
+    store.getState().place('tee_white#1', 'dryer');
+    expect(store.getState().startDryer()).toBe(true);
+  };
+
+  it('skipping the dryer adds exactly its remaining time to the clock', () => {
+    const { store, advance } = setup(oneTee);
+    store.getState().interact();
+    toDryer(store);
+    const { doneAt } = store.getState().sim.dryer;
+    const t0 = store.getState().timeMs();
+    advance(500);
+    expect(store.getState().unload('dryer')).toBe(true);
+    expect(store.getState().events.at(-1)).toEqual({ t: t0 + 500, type: 'unload', machine: 'dryer', waitMs: doneAt - t0 - 500 });
+    expect(store.getState().timeMs()).toBe(doneAt);
+  });
+
+  it('once only the dryer is left, the level finishes by itself after the delay', () => {
+    const { level, store, advance, ended } = setup(oneTee);
+    store.getState().interact();
+    toDryer(store);
+    const { doneAt } = store.getState().sim.dryer;
+    store.getState().tick();
+    expect(store.getState().autoFinishAt).toBe(store.getState().timeMs() + AUTO_FINISH_MS);
+    advance(AUTO_FINISH_MS - 1);
+    store.getState().tick();
+    expect(ended()).toBeNull();
+    advance(1);
+    store.getState().tick();
+    const { payoff, events } = ended()!;
+    expect(payoff.outcome).toBe('finished');
+    expect(payoff.totalTimeMs).toBe(doneAt);
+    // The same `finish` a tap records: the run still replays.
+    expect(winterReplay(defs, level, events, cfg)).toEqual(payoff.winter);
+  });
+
+  it('does not count down while there is still something to do', () => {
+    const { store } = setup('5-1');
+    store.getState().interact();
+    store.getState().tick();
+    expect(store.getState().autoFinishAt).toBeNull();
+  });
+});
+
+describe('winter store: parallel washer in 4-1 to 4-3 (round 2)', () => {
+  const parallel = content.levels.filter((l) => l.flags.parallel);
+
+  it('is exactly Tutorial 4', () => {
+    expect(parallel.map((l) => l.id)).toEqual(['4-1', '4-2', '4-3']);
+  });
+
+  it.each(parallel.map((l) => l.id))('%s: Solve earns 3 stars and the run replays', (id) => {
+    const { level, store, ended } = setup(id);
+    expect(solveWinter(store)).toBe(true);
+    const { payoff, events } = ended()!;
+    expect(payoff.stars).toBe(3);
+    expect(winterReplay(defs, level, events, cfg)).toEqual(payoff.winter);
+  });
+
+  it('bags fill while the washer runs; the drum is closed until it is opened', () => {
+    const { store } = setup('4-1');
+    const s = store.getState();
+    s.place('tee_white#1', 'drum');
+    expect(store.getState().startWasher()).toBe(true);
+    expect(store.getState().place('sock_black#1', 'bag:1')).toBe(true);
+    expect(store.getState().place('jeans_blue#1', 'drum')).toBe(false);
+    expect(store.getState().moveBag(1, 'drum')).toBe(false);
+    expect(store.getState().unload('washer')).toBe(true);
+    expect(store.getState().sim.where['tee_white#1']).toBe('done');   // no dryer: a finished wash is done
+    expect(store.getState().moveBag(1, 'drum')).toBe(true);
   });
 });
 
@@ -98,10 +177,31 @@ describe('winter store: what may go where (GDD 6.6)', () => {
     s.place('tee_white#1', 'drum');
     s.startWasher();
     store.getState().unload('washer');
-    store.getState().place('tee_mint#1', 'drum');
+    store.getState().place('tee_black#1', 'drum');
     expect(canStartWasher(store.getState())).toBe(false);
     store.getState().place('tee_white#1', 'dryer');
     expect(canStartWasher(store.getState())).toBe(true);
+  });
+
+  it('an item on the rack keeps its spot after it is dry', () => {
+    const { store, advance } = setup('5-2');
+    const s = store.getState();
+    s.place('sport_tee_white#1', 'drum');
+    s.startWasher();
+    store.getState().unload('washer');
+    store.getState().place('sport_tee_white#1', 'rack');
+    advance(10 * cfg.rackDryMs.slow);
+    expect(store.getState().sim.rackUse(store.getState().timeMs()).spots).toBe(1);
+  });
+
+  it('the rack refuses dryer-only outerwear (puffer, jackets)', () => {
+    const { store } = setup('6-3');
+    const s = store.getState();
+    s.place('puffer_navy#1', 'drum');
+    s.startWasher();
+    store.getState().unload('washer');
+    expect(store.getState().place('puffer_navy#1', 'rack')).toBe(false);
+    expect(store.getState().place('puffer_navy#1', 'dryer')).toBe(true);
   });
 
   it('a no-rack level refuses the rack', () => {

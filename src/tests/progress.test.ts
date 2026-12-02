@@ -7,7 +7,7 @@ import { freshSave, loadSave, SAVE_KEY, type KeyValueStorage, type SaveData } fr
 import {
   applyCardSeen, applyReset, applyRun, createProgressStore, levelProgress, unlockedLevels,
 } from '../ui/progressStore';
-import { rulebookPages } from '../ui/Modals';
+import { allRuleIds, rulebookPages } from '../ui/Modals';
 import stringsJson from '../content/strings.en.json';
 
 class MemoryStorage implements KeyValueStorage {
@@ -117,6 +117,13 @@ describe('storage', () => {
 });
 
 describe('rulebook', () => {
+  it('debug mode ids open every page and every line', () => {
+    const pages = rulebookPages(allRuleIds());
+    expect(pages).toHaveLength(content.rulebook.length);
+    expect(pages.flatMap((p) => p.lines)).toHaveLength(content.rulebook.flatMap((p) => p.lines).length);
+  });
+
+
   it('shows only pages and lines whose card has been seen', () => {
     expect(rulebookPages([])).toEqual([]);
     const p1 = rulebookPages(['t1_sort']);

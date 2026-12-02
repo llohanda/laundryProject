@@ -11,7 +11,7 @@ import { useItemDrag, type DropInfo } from './drag';
 import { Floor, floorPosFor } from './Floor';
 import { Hamper } from './Hamper';
 import { bagIds, createLevelStore, type BagId, type LevelStore, type Place } from './levelStore';
-import { CardModal, RulebookModal } from './Modals';
+import { allRuleIds, CardModal, RulebookModal } from './Modals';
 import { Payoff } from './Payoff';
 import { abandonedRecord, finishedRecord, type RunMeta } from '../services/runRecord';
 import { analytics } from './analytics';
@@ -37,13 +37,16 @@ export function LevelRoute({ id }: { id: string }) {
   if (!level) return null;
   const onRetry = () => setAttempt((a) => a + 1);
   // Winter levels have the dryer and the rack (GDD 6.6).
-  if (level.flags.dryer) return <WinterPlay key={`${id}:${attempt}`} levelId={id} onRetry={onRetry} />;
+  // Winter levels and the round-2 parallel-washer levels (4-1 to 4-3) share the background-washer screen.
+  if (level.flags.dryer || level.flags.parallel) return <WinterPlay key={`${id}:${attempt}`} levelId={id} onRetry={onRetry} />;
   return <LevelPlay key={`${id}:${attempt}`} levelId={id} onRetry={onRetry} />;
 }
 
 function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
   const progress = progressStore();
-  const seenCards = useStore(progress, (p) => p.save.seenCards);
+  const savedCards = useStore(progress, (p) => p.save.seenCards);
+  // Debug mode opens every rulebook page, without marking anything as seen in the save.
+  const seenCards = DEBUG ? allRuleIds() : savedCards;
   const [store] = useState<LevelStore>(() => {
     const base = content.levels.find((l) => l.id === levelId)!;
     const level = DEBUG ? withPar(base, readParOverrides()[levelId]) : base;
@@ -124,7 +127,7 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
       if (to !== `bag:${bag}`) st.moveBag(bag, to === 'drum' ? 'drum' : 'slot');
       return;
     }
-    if (to === 'dryer' || to === 'rack') return;   // winter-only targets (WinterLevel)
+    if (to === 'dryer' || to === 'rack' || (to as string) === 'slots') return;   // winter-only targets, and the bag column takes only bags
     const def = content.itemsById[baseId(id)]!;
     if (!st.place(id, to, to === 'floor' ? floorPosFor(local, spriteSize(def.bulk)) : undefined)) refuse(to);
   }, [store, refuse]);
@@ -250,6 +253,13 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
         {placeButton('floor', 'level.toFloor')}
         {placeButton('hamper', 'level.toHamper')}
         {bagIds(s.level).filter((b) => s.bags[b] !== 'used').map((b) => placeButton(`bag:${b}`, 'level.toBag', { n: b }))}
+        {/* Bags move only by dragging on screen; these hidden buttons keep it possible without a pointer. */}
+        {bagIds(s.level).filter((b) => s.bags[b] === 'slot' || s.bags[b] === 'drum').map((b) => (
+          <button key={`move${b}`} type="button" className="sr-only"
+            onClick={() => actions.moveBag(b, s.bags[b] === 'drum' ? 'slot' : 'drum')}>
+            {t(s.bags[b] === 'drum' ? 'level.bagFromDrum' : 'level.bagToDrum')}
+          </button>
+        ))}
       </div>
 
       {drag && (() => {
@@ -270,10 +280,6 @@ function LevelPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
           s={s}
           bag={openBag}
           onTakeOut={(id) => actions.place(id, 'floor')}
-          onMoveBag={(bag, to) => {
-            actions.moveBag(bag, to);
-            setOpenBag(null);
-          }}
           onClose={() => setOpenBag(null)}
         />
       )}

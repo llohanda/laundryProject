@@ -14,6 +14,9 @@ import type { FloorPos, Payoff } from './levelStore';
 export type WinterPhase = 'card' | 'playing' | 'payoff' | 'abandoned';
 export type WinterBagTarget = 'slot' | 'drum' | 'washer' | 'dryer';
 
+/** Once only waiting is left (the dryer or the rack still running), the level finishes by itself after this. */
+export const AUTO_FINISH_MS = 1500;
+
 /** The classic payoff shape (one consequence map per wash) plus everything the winter run scored. */
 export interface WinterPayoff extends Payoff {
   winter: WinterResult;
@@ -38,6 +41,8 @@ export interface WinterState {
   floorOrder: InstanceId[];
   events: RunEvent[];
   payoff: WinterPayoff | null;
+  /** Clock time at which the level finishes by itself: nothing is left to do but wait (null otherwise). */
+  autoFinishAt: number | null;
 
   timeMs(): number;
   interact(): void;
@@ -55,7 +60,10 @@ export interface WinterState {
   unload(machine: 'washer' | 'dryer'): boolean;
   shake(id: InstanceId): boolean;
   finish(): boolean;
-  /** Called by the UI a few times a second: a finished wash opens by itself (GDD 4). */
+  /**
+   * Called by the UI a few times a second: a finished wash opens by itself (GDD 4), and once only
+   * waiting is left the level finishes by itself after AUTO_FINISH_MS (the same `finish` a tap makes).
+   */
   tick(): void;
   setHidden(hidden: boolean): void;
   setPaused(paused: boolean): void;
@@ -150,7 +158,7 @@ export function createWinterStore(deps: WinterStoreDeps): WinterStore {
         ...result.rackViolations,
       ];
       const payoff: WinterPayoff = { ...result, loads, consequences, winter: result, violations };
-      set({ phase: 'payoff', payoff, selected: null, openBag: null });
+      set({ phase: 'payoff', payoff, selected: null, openBag: null, autoFinishAt: null });
       deps.onEnd?.(payoff, get().events);
     };
 
@@ -169,6 +177,7 @@ export function createWinterStore(deps: WinterStoreDeps): WinterStore {
       floorOrder: [],
       events: card ? [{ t: 0, type: 'card', id: card, open: true }] : [],
       payoff: null,
+      autoFinishAt: null,
 
       timeMs: () => timer.nowMs(),
 
@@ -214,6 +223,8 @@ export function createWinterStore(deps: WinterStoreDeps): WinterStore {
           if (!sim.canHang(id, timer.nowMs())) return false;
         } else {
           if (!sim.isDry(id)) return false;   // wet clothes never go back to the hamper, floor or drum
+          // The drum is closed while it runs: stage the next load on the floor or in a bag (round 2).
+          if (to === 'drum' && sim.washer.running) return false;
           if (to === 'bag:1' || to === 'bag:2') {
             const b: WinterBagId = to === 'bag:1' ? 1 : 2;
             const items = sim.bagItems[b];
@@ -249,6 +260,7 @@ export function createWinterStore(deps: WinterStoreDeps): WinterStore {
         const at = sim.bagLoc[bag];
         if (at === to) return true;
         let type: 'bagToDrum' | 'bagFromDrum' | 'bagToDryer' | 'bagFromDryer';
+        if (at === 'slot' && to === 'drum' && sim.washer.running) return false;   // the drum is closed while it runs
         if ((at === 'slot' && to === 'drum') || (at === 'drum' && to === 'slot')) {
           type = to === 'drum' ? 'bagToDrum' : 'bagFromDrum';
         } else if (at === 'washer' && to === 'dryer') {
@@ -332,7 +344,20 @@ export function createWinterStore(deps: WinterStoreDeps): WinterStore {
       },
 
       tick() {
-        if (live() && sim.washer.running && timer.nowMs() >= sim.washer.doneAt) get().unload('washer');
+        if (!live()) return;
+        if (sim.washer.running && timer.nowMs() >= sim.washer.doneAt) get().unload('washer');
+        // Only a started run can wait itself out; an untouched level never finishes by itself.
+        const waiting = timer.isStarted && sim.canFinish();
+        const { autoFinishAt } = get();
+        if (!waiting) {
+          if (autoFinishAt !== null) set({ autoFinishAt: null });
+        } else if (sim.lastFinish(timer.nowMs()) <= timer.nowMs()) {
+          get().finish();   // nothing left to wait for: end now, so no delay is billed to the clock
+        } else if (autoFinishAt === null) {
+          set({ autoFinishAt: timer.nowMs() + AUTO_FINISH_MS });
+        } else if (timer.nowMs() >= autoFinishAt) {
+          get().finish();
+        }
       },
 
       setHidden(hidden) {

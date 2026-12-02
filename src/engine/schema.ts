@@ -57,6 +57,8 @@ export const ItemDef = z.strictObject({
   handWash: z.boolean(),
   wrinkles: z.boolean(),
   dryTime: DryTime,
+  // Round 2: outerwear that must be machine-dried; the rack refuses it.
+  dryerOnly: z.boolean(),
 });
 export const ItemsFile = z.strictObject({ schema: z.literal(1), items: z.array(ItemDef).min(1) });
 
@@ -74,6 +76,8 @@ export const LevelDef = z.strictObject({
   // dryer/rack are absent (false) in Tutorials 1-4 so their entries stay byte-identical (GDD 12.10).
   flags: z.strictObject({
     showFillRing: z.boolean(), smallItemLoss: z.boolean(), dryer: z.boolean().optional(), rack: z.boolean().optional(),
+    // Round 2 (4-1 to 4-3): the washer runs in the background on the winter clock; no dryer, no rack.
+    parallel: z.boolean().optional(),
   }),
   tutorialCard: CardId.nullable(),
   items: z.array(ItemEntry).min(1),

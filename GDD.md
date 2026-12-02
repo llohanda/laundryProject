@@ -36,7 +36,7 @@
 
 **v0.3 over v0.2** (from an implementation review; full list in Appendix A.2, items 21 to 39): the parity scope is stated exactly and test fixtures are generated; all rule arithmetic is now integer (no float edge cases at 70%, 90%, or 100); outcome names are fixed (`finished`, `jam`, `abandon`) and "completed" is defined; the RNG, load index, hamper shuffle, per-item outcome precedence, and rounding of cycle costs are specified with reference code; missing types are defined; empty-bag and illegal-state handling is specified; M0 now includes a working GitHub Pages deploy; Zustand and zod are decided; the landscape overlay no longer triggers on touch laptops.
 
-**v0.4 over v0.3** (full list in Appendix A.3, items 40 to 52): a **winter stage** of two tutorials (5-1 to 6-3, levels 13 to 18). Washed clothes now have to be **dried**: in a **dryer** (best about a third full; fuller runs long, packed comes out damp) or on an indoor **drying rack** (limited spots, slow in winter, fast for polyester). The washer and dryer run **in parallel** on a new clock (9.4), so overlapping them is the 3-star skill. Items gain care fields and two **care-label icons** (no tumble dry, hand wash). New rules: `DRY_NO_TUMBLE`, `DRY_SMALL_LOOSE`, `WASH_HANDWASH_LOOSE`, `RACK_WRINKLE`. Wrinkle-prone clothes are **shaken out by a drag gesture** before hanging. Winter levels end in a snowy night scene. **Tutorials 1-4, their numbers and their fixtures do not change.** The winter numbers in Sections 9 and 12 are hand-checked first drafts: M13 makes `verify_gdd.py` produce and prove them, and where they differ the script wins.
+**v0.4 over v0.3** (full list in Appendix A.3, items 40 to 53): a **winter stage** of two tutorials (5-1 to 6-3, levels 13 to 18). Washed clothes now have to be **dried**: in a **dryer** (best about a third full; fuller runs long, packed comes out damp) or on an indoor **drying rack** (limited spots, slow in winter, fast for polyester). The washer and dryer run **in parallel** on a new clock (9.4), so overlapping them is the 3-star skill. Items gain care fields and two **care-label icons** (no tumble dry, hand wash). New rules: `DRY_NO_TUMBLE`, `DRY_SMALL_LOOSE`, `WASH_HANDWASH_LOOSE`, `RACK_WRINKLE`. Wrinkle-prone clothes are **shaken out by a drag gesture** before hanging. Winter levels end in a snowy night scene. **Tutorials 1-4, their numbers and their fixtures do not change** (round 2 exception, A.3 #54: the lighter puffer moves the 2-3, 3-3 and 4-3 numbers). The winter numbers in Sections 9 and 12 are hand-checked first drafts: M13 makes `verify_gdd.py` produce and prove them, and where they differ the script wins.
 
 ---
 
@@ -184,6 +184,7 @@ A washer jam still ends the level at once (7.4). A dryer never jams (7.8).
 | `handWash` | bool | Must be washed **inside a mesh bag** (it may also go in the dryer only if `tumble` is `ok`). Shown as a care-label icon. v0.4 |
 | `wrinkles` | bool | Creases if hung on the rack without a shake (7.8). **Not shown**; discovered. v0.4 |
 | `dryTime` | `quick` / `normal` / `slow` | How fast it dries on the rack, and the dryer's base time (9.5, 9.6). Not shown, except the polyester sheen (5.4). v0.4 |
+| `dryerOnly` | bool | Outerwear that must be machine-dried: the rack refuses it (the move shakes). `puffer_navy`, `jacket_navy`, `jacket_white`. Not shown; discovered. Round 2 |
 
 Rags and the white jacket are `dirty`. Their `tier` still exists for display but **color rules never apply to dirty items** (a dirty item is never a dye victim).
 
@@ -212,7 +213,7 @@ W = weight, B = dry bulk. A sock is its own draggable item (W1 B1) and stays sep
 | jeans_lightwash | Light-wash jeans | 14 | 14 | low | dark | | **flex** | looks light, is dark |
 | jacket_white | White light jacket | 10 | 18 | low | light | | **dirty** | outer layer, always dirty |
 | jacket_navy | Navy jacket | 10 | 18 | low | dark | | **flex** | |
-| puffer_navy | Navy puffer jacket | 12 | 40 | **high** | dark | | **flex** | light, huge, swells wet |
+| puffer_navy | Navy puffer jacket | 12 | 26 | **high** | dark | | **flex** | light, huge, swells wet |
 | towel_white | Fluffy white towel | 10 | 12 | medium | light | | clean | shedder |
 | towel_pastel | Pastel towel | 10 | 12 | medium | light | | clean | |
 | towel_navy | Navy towel | 10 | 12 | medium | dark | | clean | |
@@ -266,9 +267,9 @@ The catalog grows to 48 items. These numbers are first drafts for `verify_gdd.py
 - **Dirty items** (rags, white jacket, worn socks): stain marks or a frayed edge. Worn socks also get small wavy smell lines.
 - **Swell is never shown** on items or the ring (the player must learn it). The puffer and duvet simply look big or puffy.
 - **No labels and no inspector** in Tutorials 1-4.
-- **Care-label icons (v0.4).** From Tutorial 5, items carry a small label badge in a corner of the sprite (about 14 px, cream tag with a dark symbol, always visible, also in the drum chips):
-  - **no tumble dry** (`tumble: no`): the tumble-dry square with a circle, crossed out. Appears from 5-2.
-  - **hand wash** (`handWash: true`): a basin with a hand. Appears from 6-1.
+- **Care-label icons (v0.4).** From Tutorial 5, items carry a small label badge in a corner of the sprite (about 17 of the sprite's 48 units, the standard ISO 3758 care symbol drawn dark on a white tag like a real label, always visible, also in the drum chips; the rulebook and cards draw the same symbol large):
+  - **no tumble dry** (`tumble: no`): the standard tumble-dry square with its circle, crossed out corner to corner. Appears from 5-2.
+  - **hand wash** (`handWash: true`): the standard wash tub with its water line and a hand reaching in. Appears from 6-1.
   - An item can carry both. Items without either have no badge. The badge's accessible name is part of the item's name ("Grey wool sweater, hand wash, no tumble dry").
 - **Polyester sheen:** `quick` synthetic items (sports tees, fleece, leggings) get a subtle diagonal sheen stroke. It hints, never states, that they dry fast [OPEN: drop it if playtests find quick-dry too obvious].
 - `wrinkles` is never shown before the payoff.
@@ -298,7 +299,7 @@ All hit areas are at least 44 x 44 px. In the drum, items are shown as 28 px chi
 
 - **Drag and drop** items between hamper, floor, and drum. Dropping on a container assigns the item there.
 - **Tap-to-assign** also works for every container: tap an item (it highlights), then tap the destination (drum, hamper, floor, or a bag). Tap the item again to deselect. Tap-to-assign has the **same star ceiling** as dragging. Items are rendered as `<button>`s with accessible names so keyboard and screen readers also work.
-- **Bags are tap-to-assign:** select a small item, then tap a bag to put it in. Tapping a bag with nothing selected opens a **bag popover** showing its contents (tap a content to send it to the floor) and a **Put in washer** button. A bag can also be dragged into the drum.
+- **Bags are tap-to-assign:** select a small item, then tap a bag to put it in. Tapping a bag with nothing selected opens a **bag popover** showing its contents (tap a content to send it to the floor). **The bag itself moves only by dragging** (into the drum, or back to the bag slots), so one tap never sends a bag into a machine. Keyboard and screen-reader users get visually hidden move buttons, as for the hidden place buttons.
 - Items can be removed from the drum freely before Start.
 - **Start** adds the cycle cost to the timer (Section 9) and runs the 1.5 s animation (tap to skip).
 
@@ -327,9 +328,10 @@ The ring shows **dry** values only. Wet bulk is never shown during play; it appe
 
 **Layout** (design viewport 360 x 640) [OPEN: M15 may adjust heights after a phone test]:
 
-1. **Top bar (48 px):** as 6.1, plus a **Finish** button that replaces the gear's neighbour space when it becomes available (9.4).
-2. **Machines (252 px, about 39%):** the **washer** (left) and the **dryer** (right) side by side, each a smaller front-loader with its own Start button showing its live cost and, while running, a thin countdown arc around the door. The dryer is cream with a warm orange accent and a round window; its fill ring (below) wraps the window. Bag slots sit under the washer.
-3. **Rack (100 px, about 16%):** an indoor folding rack with **8 hanging spots** in a row and a round **peg hanger** for small items at its end. Each spot shows a hanging item; a drying item slowly fades from dark-wet to its dry colour, and when dry it drops into a small basket beside the rack, freeing the spot.
+1. **Top bar (48 px):** as 6.1. There is no Finish button: the level finishes by itself (below).
+2. **Machines (252 px, about 39%):** the **washer** (left) and the **dryer** (right) side by side, each a smaller front-loader with its own Start button showing how long its run takes and, while running, a thin countdown arc around the door. The washer keeps its load ring (6.5) around its window while loading. The dryer is cream with a warm orange accent and a round window; its fill ring (below) wraps the window. Bag slots sit under the washer.
+   - **Skip timer:** while a machine runs, a small skip button sits at the machine's top corner (washer top-left, dryer top-right) showing the seconds left. It does exactly what tapping the busy machine does (9.4): it opens it and adds only the remaining time to the clock. Start, skip and Finish all show seconds in the same format, so the numbers agree.
+3. **Rack (100 px, about 16%):** an indoor folding rack with **8 hanging spots** in a row and **clips** for small items at its end (no hanger drawn). Each spot shows a hanging item; a drying item slowly fades from dark-wet to its dry colour and **stays on the rack until the level ends** (its spot is never freed). The small basket beside the rack collects the dryer's output.
 4. **Floor (72 px)** and **hamper (168 px)** as before (the floor is smaller). Bag slots sit in a narrow column left of the washer.
 5. **Porthole chips [OPEN]:** inside each round window, chips sit at computed spots in centred rows of 2 and 3 (up to 8, the largest winter wash is 7) with **34 px** hit areas, below the 44 px of 6.2, so a full load fits the window. The bag popover keeps 44 px targets. Check this in the touch tests; if it is too fiddly, the fallback is a wet-clothes tray under the machines.
 
@@ -339,25 +341,27 @@ The ring shows **dry** values only. Wet bulk is never shown during play; it appe
 
 **Dryer.** Holds loose items and closed bags (at most 2, as in the washer). Items can go in and out freely until the dryer's **Start**. While it runs it accepts nothing. When it is done it stays closed until tapped (or until Finish); tapping it unloads it: dried items drop into the basket; if the run was **packed** (9.5) they come out **damp** and wait in the open dryer to be dried again (dryer or rack).
 
-**Dryer fill ring.** Like 6.5 but in **wet bulk** (the clothes are wet), against the dryer drum of **240 wet bulk** (2400 tenths), with a tick at one third and two thirds:
+**Dryer fill ring.** Like 6.5 but in **wet bulk** (the clothes are wet), against the dryer drum of **160 wet bulk** (1600 tenths; round 2, was 240), with a tick at one third and two thirds:
 
 | Zone | Integer condition (dryer wet-bulk tenths `d`) | Shown as | Effect |
 |---|---|---|---|
-| `good` | `d <= 800` (one third) | green | normal cycle |
-| `heavy` | `800 < d <= 1600` | amber | the cycle runs long (9.5) |
-| `packed` | `1600 < d <= 2400` | red | runs long **and** everything comes out damp |
-| over | `d > 2400` | – | refused (the move shakes), like a full bag |
+| `good` | `d <= 533` (one third) | green | normal cycle |
+| `heavy` | `533 < d <= 1067` | amber | the cycle runs long (9.5) |
+| `packed` | `1067 < d <= 1600` | red | runs long **and** everything comes out damp |
+| over | `d > 1600` | – | refused (the move shakes), like a full bag |
 
 Unlike the washer ring, this ring shows wet values: the tutorial card says so (10.1).
 
-**Rack.** 8 spots. An item takes **2 spots** if its dry bulk is over 20 (sheets, duvet, curtain, puffer) and **1** otherwise. **Small** items clip onto the peg hanger instead (8 clips) and take no spot. When the rack is full the move is refused. An item on the rack stays there until it is dry (it cannot be taken back).
+**Rack.** 8 spots. An item takes **2 spots** if its dry bulk is over 20 (sheets, duvet, curtain, puffer) and **1** otherwise. **Small** items clip onto the peg hanger instead (8 clips) and take no spot. When the rack is full the move is refused. An item on the rack stays there until the level ends, dry or not (it cannot be taken back, and its spot or clip is never freed).
 
 **Shaking (drag only).** While dragging an item, a quick side-to-side **wiggle** shakes it out: at least 3 horizontal direction reversals, each swing at least 24 px, within 600 ms. The item flaps, its creases fall off as small lines, and it is marked **shaken** (recorded as a `shake` event, Section 15). Shaking matters only for `wrinkles` items going to the rack (7.8); the dryer smooths everything. A shake can happen any time between unloading and hanging; dropping the item on the rack keeps the mark.
 
 - **Tap-parity exception.** Section 6.3 promises tap-to-assign the same star ceiling as dragging. Shaking is the one deliberate exception: a wrinkle-prone item hung by tap alone is unshaken. The 3-star par plans never need a tap-only player to shake *if* they dry wrinkle-prone items in the dryer, except where an item is both `wrinkles` and `tumble: no` (rayon and silk blouses), which must be dragged.
 - **Accessibility [OPEN]:** keep a visually hidden "Shake out" button per wet item for keyboard and screen-reader users (the same pattern as the hidden place buttons). Touch users never see it. Default: on.
 
-**Finish.** Appears once every item is on the rack, in the basket, or inside a dryer run that has been started (loose or in a closed bag), and that run is not packed. In other words, the hamper, floor and washer are empty, and nothing waits in an open dryer or an open bag. It fast-forwards to the latest finish time (9.4) and ends the level.
+**Finish.** Becomes possible once every item is on the rack, in the basket, or inside a dryer run that has been started (loose or in a closed bag), and that run is not packed. In other words, the hamper, floor and washer are empty, and nothing waits in an open dryer or an open bag. It fast-forwards to the latest finish time (9.4) and ends the level.
+
+**Finishing by itself.** There is no Finish button and no indicator. Once finishing is possible, nothing is left to do but wait, so the level finishes by itself: at once if nothing is still running, otherwise after **1.5 s** (which costs nothing, because the clock then jumps to the last finish time anyway). It records the same `finish` event as before, so replays and `verify_gdd.py` are unaffected.
 
 ---
 
@@ -414,7 +418,7 @@ The jam payoff shows **wet bulk**: swollen items balloon and wedge the drum (puf
 |---|---|---|
 | `SMALL_LOOSE` | a `small` item is in the drum outside a bag | **major**, per item |
 
-The mistake is **always committed**; a seeded RNG only chooses how it looks: **lost** (item vanishes; a sock leaves its partner hanging alone beside an empty peg; underwear leaves an empty peg) or **stretched** (item hangs long and warped). The dice are specified in Section 13.5 (about 50% each, config `lostThresholdU32`). Both outcomes are major. The rule is inactive in levels with `smallItemLoss = false` (no small items exist there anyway).
+The mistake is **always committed**; a seeded RNG only chooses how it looks: **lost** (item vanishes; a sock leaves its partner hanging alone beside an empty peg; underwear, a beanie or tights leave an empty peg) or **stretched** (item hangs long and warped). The dice are specified in Section 13.5 (about 50% each, config `lostThresholdU32`). Both outcomes are major. The rule is inactive in levels with `smallItemLoss = false` (no small items exist there anyway).
 
 ### 7.6 Severity and stars
 
@@ -509,12 +513,12 @@ parSeconds = floor( ( sumCycleCostMs + 100 * multiplierTenths * (3 * itemCount +
 
 ### 9.4 The parallel clock (winter levels, v0.4)
 
-In Tutorials 1-4, Start adds the cycle cost to the clock at once (9.1). In winter levels **nothing jumps at Start**. Instead, each machine and each item on the rack has a **finish time** on the game clock:
+In Tutorials 1-3, Start adds the cycle cost to the clock at once (9.1). In winter levels, and from round 2 in Tutorial 4 (`flags.parallel`, below), **nothing jumps at Start**. Instead, each machine and each item on the rack has a **finish time** on the game clock:
 
 - **Washer Start** at clock `t`: `washerDoneAt = t + cycleCostMs` (9.2, unchanged formula). Play continues; the washer animates in place.
 - **Dryer Start** at `t`: `dryerDoneAt = t + dryerCostMs` (9.5).
 - **Hang on the rack** at `t`: `dryAt = t + rackDryMs[dryTime]` (9.6).
-- **Tapping a busy washer or dryer** unloads it. If it is not done yet, the clock **jumps** to its finish time: `wait = max(0, doneAt - t)`. Only the remaining time is added, never the full cost.
+- **Tapping a busy washer or dryer**, or its **skip button** (the Start button turns into it while the machine runs, showing the seconds left; levels 10+), unloads it. If it is not done yet, the clock **jumps** to its finish time: `wait = max(0, doneAt - t)`. Only the remaining time is added, never the full cost.
 - **Finish** (6.6) jumps the clock to the latest finish time of everything still running: `max(dryerDoneAt, every dryAt)`.
 - The clock otherwise runs exactly as in 9.1 (decision time; cards and hidden pages pause it; the rulebook does not).
 
@@ -528,16 +532,18 @@ Example with a 12 s wash:
 | Spend 8 s hanging the previous load and starting the dryer | 0:50 | 0:38 |
 | Tap the washer to unload | 0:50 | jumps 4 s to 0:42 |
 
+**Parallel washer in Tutorial 4 (round 2, `flags.parallel`).** Levels 4-1 to 4-3 use the same clock and screen with no dryer and no rack: while a wash runs, the player keeps sorting and fills the bags for the next load (the drum itself is closed until the wash is opened). A finished wash is simply done: its items leave the game and its bags return to their slots. Par keeps the Tutorial 1-4 formula (9.3, sum of cycle costs + `3 * items + 10` allowance), so overlapping makes par easier to hit [OPEN: retune `multiplierTenths` for 4-1 to 4-3 from playtest data]. The level finishes by itself once the last wash is opened.
+
 ### 9.5 Dryer cost (v0.4)
 
 Integer milliseconds, once per dryer run, from the run's wet bulk in tenths `d` (bags count 20 each, as in 13.3) and the **slowest** `dryTime` in it (bag contents included):
 
 ```
-dryerCostMs = dryerBaseMs[slowest] + 5 * min(d, 800) + 40 * max(0, d - 800)
+dryerCostMs = dryerBaseMs[slowest] + 5 * min(d, 533) + 40 * max(0, d - 533)
 dryerBaseMs = { quick: 6000, normal: 9000, slow: 12000 }
 ```
 
-Examples: a good slow run at `d = 580` costs 12000 + 2900 = **14900 ms**; the same pile doubled to `d = 1156` (heavy) costs 12000 + 4000 + 14240 = **30240 ms**, more than two good runs; a packed run at `d = 1700` costs 12000 + 4000 + 36000 = **52000 ms** and its items come out damp. The 40 ms per tenth above one third is what makes "about a third full" the right fill [OPEN: tune with the reference model].
+Examples: a good slow run at `d = 530` costs 12000 + 2650 = **14650 ms**; the same pile doubled to `d = 1056` (heavy) costs 12000 + 2665 + 20920 = **35585 ms**, more than two good runs; a packed run at `d = 1300` costs 12000 + 2665 + 30680 = **45345 ms** and its items come out damp. The 40 ms per tenth above one third is what makes "about a third full" the right fill [OPEN: tune with the reference model].
 
 ### 9.6 Rack drying (v0.4)
 
@@ -545,7 +551,7 @@ Examples: a good slow run at `d = 580` costs 12000 + 2900 = **14900 ms**; the sa
 rackDryMs = { quick: 15000, normal: 40000, slow: 80000 }      // winter, indoors [OPEN]
 ```
 
-A spot is freed when its item is dry. The rack costs no time to use, but a **slow** item on it (wool) can end up deciding the level's finish time, so it pays to wash slow rack items **first**.
+A spot is **never freed**: what is hung stays until the level ends, so 8 spots and 8 clips are the rack's capacity for the whole level. The rack costs no time to use, but a **slow** item on it (wool) can end up deciding the level's finish time, so it pays to wash slow rack items **first**.
 
 ### 9.7 Par for winter levels (v0.4)
 
@@ -622,7 +628,7 @@ Results for all loads are revealed together after the last load, then a clothesl
 | `HYG_DIRTY_WITH_LIGHT` | Grey smudges spread across light items |
 | `HYG_DIRTY_WITH_DARK` | Stains on dark items |
 | `COLOR_LINT` | White specks on the dark item |
-| `SMALL_LOOSE`, lost | Lone sock with an empty peg beside it; for underwear, an empty peg |
+| `SMALL_LOOSE`, lost | Lone sock with an empty peg beside it; for any other small item (underwear, beanie, tights), an empty peg |
 | `SMALL_LOOSE`, stretched | Item hangs long and wavy |
 | `JAM` | Drum shudders and stops. The payoff shows the **wet bulk**: items balloon and wedge the drum. Earlier loads are not shown; the jam is the whole scene. |
 | any fatal item | Subtle highlight ring around the ruined item, no text |
@@ -709,9 +715,9 @@ Lights (9): hoodie_white x3, tee_white x2, shirt_white, shirt_pastel_yellow, tee
 |---|---|---|---|---|---|---|
 | Lights | all 9 light items | 62 | 80 | 89.6 | 80% | 11.3 |
 | Dark A | hoodie_navy x2, jeans x3, trousers | 74 | 84 | 90.4 | 84% | 11.6 |
-| Puffer | puffer, tee_red, tee_grey, shirt_black | 25 | 56 | 96.0 | 56% | 9.7 |
+| Puffer | puffer, tee_red, tee_grey, shirt_black | 25 | 42 | 68.0 | 42% | 8.8 |
 
-The trap: puffer + hoodie x2 + trousers reads 82% dry but is **128.4 wet and jams**. The puffer (wet 80) leaves room for only about 20 wet bulk of other items. Total dark wet bulk is 186, so two dark loads are the minimum.
+The trap: puffer + hoodie x2 + trousers reads 68% dry but is **100.4 wet and jams**. The puffer (wet 52, dry bulk 26 since round 2) leaves room for under 50 wet bulk of other items. Total dark wet bulk is 158, so two dark loads are the minimum.
 
 ### 12.3 Tutorial 3: Household items and hygiene
 
@@ -737,20 +743,20 @@ Traps and discoveries:
 - `rag_white` in the lights: **fatal**. `rag_grey` or `rag_blue` in the clean darks: **major** per clean item.
 - The **jeans and trousers are flex**. Because the white rag is in the dirty load, putting jeans or trousers with the rags is `COLOR_LINT` (**minor**), so the perfect solution washes them with the clean darks. The player discovers this.
 
-**3-3 Everything together** (19 items, 4 loads, m 1.3, par **127 s**)
+**3-3 Everything together** (19 items, 4 loads, m 1.3, par **126 s**)
 
 | Load | Contents | W | B | Wet | Fill | Cost |
 |---|---|---|---|---|---|---|
 | Lights | sheet_white, towel_white, towel_pastel, tee_white, shirt_white, hoodie_white | 61 | 75 | 87.8 | 75% | 11.0 |
 | Clean darks | curtain_dark, towel_navy, towel_red, shirt_black, tee_black, jeans_lightwash, trousers_black | 69 | 83 | 92.6 | 83% | 11.5 |
 | Dirty | rag_grey, rag_blue, rag_white, jacket_white | 16 | 24 | 24.0 | 24% | 7.6 |
-| Puffer | puffer_navy, jacket_navy | 22 | 58 | 98.0 | 58% | 9.9 |
+| Puffer | puffer_navy, jacket_navy | 22 | 44 | 70.0 | 44% | 8.9 |
 
-Traps (all verified): towel_red with lights (fatal bleed); jeans_lightwash is **dark** (fatal in lights); rag_white and jacket_white in lights (fatal); fluffy white towel with darks (fatal dye); jacket_navy in the clean darks makes wet bulk 110.6 (jam); puffer in the dirty load jams (wet 104) and also lints; any dark flex item with the white rag is lint. Minimum loads is 4.
+Traps (all verified): towel_red with lights (fatal bleed); jeans_lightwash is **dark** (fatal in lights); rag_white and jacket_white in lights (fatal); fluffy white towel with darks (fatal dye); jacket_navy in the clean darks makes wet bulk 110.6 (jam); puffer in the dirty load lints (since round 2 it no longer jams: wet 76.0); any dark flex item with the white rag is lint. Minimum loads is 4.
 
-### 12.4 Tutorial 4: Small items and bags (`smallItemLoss: true`, 2 bags)
+### 12.4 Tutorial 4: Small items and bags (`smallItemLoss: true`, 2 bags, `parallel: true` from round 2: the washer runs in the background, 9.4)
 
-> **Update after playtest 1:** socks are single items, so every sock entry in the tables below is two socks (the weights and bulks are unchanged); 4-1, 4-2 and 4-3 pars are now **85, 123 and 140 s** (more items to place). 4-2 moves one `undies_black` out of the clean-darks bag into a bag in the dirty load as `undies_worn`. `verify_gdd.py` and `levels.json` are the source of truth for the exact lists.
+> **Update after playtest 1:** socks are single items, so every sock entry in the tables below is two socks (the weights and bulks are unchanged); 4-1, 4-2 and 4-3 pars are now **85, 123 and 139 s** (139 since the round-2 lighter puffer) (more items to place). 4-2 moves one `undies_black` out of the clean-darks bag into a bag in the dirty load as `undies_worn`. `verify_gdd.py` and `levels.json` are the source of truth for the exact lists.
 
 **4-1 The first lost sock** (9 items, 2 loads, m 1.6, par **75 s**, card `t4_bags`)
 
@@ -778,7 +784,7 @@ Here there is **no white rag**, so jeans washing with rags is a clean, valid com
 | Lights | duvet_white, hoodie_white, tee_white, bag(sock_white, undies_white) | 40 | 55 | 86.2 | 55% | 9.7 |
 | Clean darks | curtain_dark, shirt_black, tee_red, towel_navy, jeans_lightwash, bag(sock_black x2, undies_black x2) | 61 | 71 | 78.2 | 71% | 10.7 |
 | Dirty | rag_grey, rag_blue, rag_white, jacket_white | 16 | 24 | 24.0 | 24% | 7.6 |
-| Puffer | puffer_navy, trousers_black, bag(sock_worn_navy) | 24 | 54 | 94.0 | 54% | 9.6 |
+| Puffer | puffer_navy, trousers_black, bag(sock_worn_navy) | 24 | 40 | 66.0 | 40% | 8.7 |
 
 This par solution uses **three bags across four loads**, so it relies on bag reuse (default). With `bagsReusable = false` (2 bags total), the verified alternative puts `sock_worn_navy` into the clean-darks bag (5 small items, 10 bulk) and washes the puffer load without a bag (`noReuseAlternative43` in `fixtures.json`). Remix traps: red tee (fatal with lights); rag_white and jacket_white (fatal in lights); jeans_lightwash is dark; puffer swell; loose small items; white rag with a dark flex item (lint).
 
@@ -819,14 +825,14 @@ Par solutions use bags as: 4-1: 2, 4-2: 2, 4-3: 3 (reusable) or 2 (non-reusable 
 
 Columns: `Wet` = washer wet bulk; `Cost` = wash seconds. **Drying** lists the plan: the dryer run (its wet bulk, zone, slowest `dryTime`, and cost in seconds) and the rack. **Makespan** is the zero-decision schedule of 9.7; **No overlap** is the same plan done strictly one machine at a time (wash, dry, then the next wash).
 
-**5-1 The dryer** (10 items, 2 washes, m 1.6, par **119 s**, card `t5_dryer`, **no rack**, no bags)
+**5-1 The dryer** (8 items, 2 washes, m 1.6, par **105 s**, card `t5_dryer`, **no rack**, no bags; round 2 dropped `tee_mint` and `tee_grey` so each wash dries in a third of the 160 dryer)
 
 | Wash | Contents | W | B | Wet | Cost | Drying |
 |---|---|---|---|---|---|---|
-| Lights | hoodie_white, towel_white, towel_pastel, tee_white, tee_mint | 40 | 50 | 58.0 | 9.3 | dryer: all (wet 58.0, good, slow, 14.9) |
-| Darks | jeans_blue, hoodie_navy, towel_navy, tee_black, tee_grey | 44 | 52 | 57.6 | 9.5 | dryer: all (wet 57.6, good, slow, 14.9) |
+| Lights | hoodie_white, towel_white, towel_pastel, tee_white | 36 | 45 | 53.0 | 9.0 | dryer: all (wet 53.0, good, slow, 14.7) |
+| Darks | jeans_blue, hoodie_navy, towel_navy, tee_black | 40 | 47 | 52.6 | 9.1 | dryer: all (wet 52.6, good, slow, 14.6) |
 
-Makespan **39.1 s**: wash 2 (9.3 to 18.8) runs while the lights dry (9.3 to 24.2). No overlap: 48.6 s. **Trap:** both washes in one dryer run is wet 115.6, `heavy`, 30.2 s, so the makespan is 49.0 s. This shows the third-full rule in time alone, with no violation.
+Makespan **38.3 s**: wash 2 (9.0 to 18.1) runs while the lights dry (9.0 to 23.7). No overlap: 47.4 s. **Trap:** both washes in one dryer run is wet 105.6, `heavy`, 35.6 s, so the makespan is 53.7 s. This shows the third-full rule in time alone, with no violation.
 
 **5-2 Hang it up** (11 items, 2 washes, m 1.4, par **133 s**, card `t5_rack`, 2 bags, `smallItemLoss`)
 
@@ -862,7 +868,7 @@ Makespan **88.9 s**: the wool sweater is slow on the rack (80 s), so it decides 
 | Wash | Contents | W | B | Wet | Cost | Drying |
 |---|---|---|---|---|---|---|
 | Darks | jeans_blue, leggings_black, fleece_navy, towel_navy, shirt_black, bag(sweater_wool_grey), bag(tights_black, sock_black x2) | 53 | 68 | 72.8 | 10.5 | open both bags; dryer: jeans_blue, towel_navy, shirt_black, bag(sock_black x2) (wet 38.4, good, slow, 13.9); rack: sweater_wool_grey, leggings_black, fleece_navy; peg hanger: tights_black |
-| Lights | sheet_white, tee_white, sport_tee_white, towel_pastel, bag(sock_white x2, undies_white) | 43 | 51 | 58.2 | 9.4 | dryer: sheet_white, tee_white, towel_pastel, bag(sock_white x2, undies_white) (wet 54.2, good, slow, 14.7); rack: sport_tee_white |
+| Lights | sheet_white, tee_white, sport_tee_white, towel_pastel, bag(sock_white x2, undies_white) | 43 | 51 | 58.2 | 9.4 | dryer: sheet_white, towel_pastel, bag(sock_white x2, undies_white) (wet 49.2, good, slow, 14.5); rack: sport_tee_white, tee_white |
 
 Makespan **90.5 s** with the darks (the grey sweater) first; with the lights first it is 99.9 s. Traps: the tights loose in the washer, `SMALL_LOOSE` + `WASH_HANDWASH_LOOSE` (two majors); the **leggings are no-tumble but not hand wash**, so they wash loose and a bag refuses them; the sock bag put in the dryer before taking the tights out, `DRY_NO_TUMBLE` (fatal); `shirt_black` on the rack unshaken (minor).
 
@@ -871,11 +877,11 @@ Makespan **90.5 s** with the darks (the grey sweater) first; with the lights fir
 | Wash | Contents | W | B | Wet | Cost | Drying |
 |---|---|---|---|---|---|---|
 | Lights | tee_white, hoodie_white, shirt_white, bag(sweater_wool_cream), bag(blouse_silk, sock_white x2) | 37 | 49 | 54.6 | 9.3 | open both bags; dryer: tee_white, hoodie_white, shirt_white, bag(sock_white x2) (wet 34.2, good, slow, 13.7); rack: sweater_wool_cream, blouse_silk (shaken) |
-| Darks | flannel_red, jeans_blue, towel_navy, leggings_black, sport_tee_black, bag(beanie_navy, sock_black x2) | 41 | 47 | 49.4 | 9.1 | open the bag; dryer: jeans_blue, towel_navy, flannel_red, bag(sock_black x2) (wet 40.4, good, slow, 14.0); rack: leggings_black, sport_tee_black; peg hanger: beanie_navy |
+| Darks | flannel_red, jeans_blue, towel_navy, jacket_navy, leggings_black, sport_tee_black, bag(beanie_navy, sock_black x2) | 51 | 65 | 67.4 | 10.3 | open the bag; dryer: jeans_blue, towel_navy, jacket_navy, bag(sock_black x2) (wet 50.4, good, slow, 14.5); rack: leggings_black, sport_tee_black, flannel_red (shaken); peg hanger: beanie_navy |
 | Dirty | rag_grey, rag_blue, rag_white, jacket_white | 16 | 24 | 24.0 | 7.6 | dryer: all (wet 24.0, good, normal, 10.2) |
-| Puffer | puffer_navy, jacket_navy | 22 | 58 | 98.0 | 9.9 | dryer: puffer_navy (wet 80.0, exactly a third, good, slow, 16.0); rack: jacket_navy |
+| Puffer | puffer_navy | 12 | 26 | 52.0 | 7.7 | dryer: puffer_navy (wet 52.0, just under a third, good, slow, 14.6) |
 
-Makespan **89.3 s** (the cream sweater, washed first). No overlap: 113.8 s. Traps: everything from Tutorials 3 and 4 (red flannel with lights, `COLOR_BLEED`; rags; puffer swell in the washer), plus: the puffer **with** the jacket in the dryer is wet 98.0, `heavy`, 23.2 s; the silk blouse in the white-sock bag put in the dryer whole, `DRY_NO_TUMBLE`; the beanie the same way in the dark-sock bag.
+Makespan **89.3 s** (the cream sweater, washed first). The navy jacket washes with the darks (round 2: jackets and the puffer are dryer-only, and the puffer and jacket together are too much for a third of the dryer). Traps: everything from Tutorials 3 and 4 (red flannel with lights, `COLOR_BLEED`; rags; puffer swell in the washer), plus: the puffer **with** the jacket in the dryer is wet 70.0, `heavy`, 21.3 s; the puffer or a jacket on the rack is refused; the silk blouse in the white-sock bag put in the dryer whole, `DRY_NO_TUMBLE`; the beanie the same way in the dark-sock bag.
 
 ### 12.10 Winter level data (v0.4)
 
@@ -1026,7 +1032,7 @@ export interface LevelDef { /* ...as above, with tutorial: 1 | 2 | 3 | 4 | 5 | 6
 
 export interface DryerEval {
   wetBulkTenths: number;         // loose + bagged contents + 20 per bag
-  zone: DryerZone;               // 6.6 integer thresholds (800 / 1600 / 2400)
+  zone: DryerZone;               // 6.6 integer thresholds (533 / 1067 / 1600)
   slowest: DryTime;
   dryerCostMs: number;           // 9.5
   damp: boolean;                 // zone === 'packed'
@@ -1053,7 +1059,7 @@ export interface RunResult { /* ...as above... */
 }
 
 export interface Config { /* ...as above, plus: */
-  dryerWetBulkTenths: 2400; dryerGoodTenths: 800; dryerHeavyTenths: 1600;
+  dryerWetBulkTenths: 1600; dryerGoodTenths: 533; dryerHeavyTenths: 1067;
   dryerBaseMs: { quick: 6000; normal: 9000; slow: 12000 };
   dryerMsPerTenth: 5; dryerExtraMsPerTenth: 40;
   rackSpots: 8; rackPegClips: 8; rackLargeBulk: 20;                              // bulk over 20 takes 2 spots
@@ -1152,7 +1158,7 @@ An item's outcome has two independent channels, a **shape** and a **tint**, plus
 
 - **Which items are affected:** `COLOR_BLEED` and `COLOR_DYE` tint **every light item** in the load (the bleeder or dark item itself is unchanged); the other rules affect the item named in the violation (for `COLOR_LINT`, the dark victim).
 - **Tint precedence when one item gets several tints** (highest wins): `pink` > `greyBlue` > `smudged` > `stained` > `lint` > `none`. The violation is still counted; only the drawing is reduced. Example: a clean dark tee in a dirty load with the white rag is `stained` (the lint is hidden but still reported).
-- **Shape and tint combine** (a stretched sock can also be tinted). Socks hang as a mirrored pair, each on its own peg. A **lost sock** leaves its partner hanging (keeping its tint) beside an empty peg; a **lost underwear** draws nothing but an empty peg.
+- **Shape and tint combine** (a stretched sock can also be tinted). Socks hang as a mirrored pair, each on its own peg. A **lost sock** leaves its partner hanging (keeping its tint) beside an empty peg; any other **lost** small item (underwear, beanie, tights) draws nothing but an empty peg.
 - Worked scenarios are in `fixtures.json` (`consequences`).
 
 ### 13.7 Config
@@ -1282,7 +1288,7 @@ Per-level fail rate (0 stars), most common violations per level, time distributi
 
 **Level select (v0.4):** the path continues to 18 nodes. Nodes 13 to 18 (5-1 to 6-3) sit in a **winter stretch**: the path turns to snow-covered ground with a night-blue background, and the first winter node shows a small moon. Unlocking works as before: 5-1 opens when 4-3 is completed.
 
-**Debug mode** (`?debug=1`, read from `window.location.search` before the hash route): Solve button (auto-place the par solution), unlock all levels (all 18, the winter stage included), par override, show wet bulk in the ring, show violations list. In winter levels, Solve also follows the drying plan and shakes every `wrinkles` item it hangs. The panel shows the dryer's wet bulk, zone and cost, each rack item's `dryAt`, and the current makespan.
+**Debug mode** (`?debug=1`, read from `window.location.search` before the hash route): Solve button (auto-place the par solution), unlock all levels (all 18, the winter stage included), par override, show wet bulk in the ring, show violations list, the **whole rulebook** (every page and line, without marking cards as seen in the save), and a **cheatsheet on the result screen** (the par solution wash by wash, with the winter drying plan, then every rule the run broke). In winter levels, Solve also follows the drying plan and shakes every `wrinkles` item it hangs. The panel shows the dryer's wet bulk, zone and cost, each rack item's `dryAt`, and the current makespan.
 
 ---
 
@@ -1316,7 +1322,7 @@ Every item has the same thin outline and a subtle shadow, so light and dark garm
 
 **Winter additions (v0.4).**
 - **New silhouettes:** sweater (ribbed hem and cuffs), blouse (soft collar, no buttons), knit beanie, leggings, fleece (zip and a pile texture), tights, and the dryer, drying rack, peg hanger, and laundry basket. The sports tees reuse the tee with the polyester sheen (5.4).
-- **Care-label badge:** a cream tag (`#FDF6E3`) with a dark (`#073642`) symbol, 14 px, top-right of the sprite. Symbols follow the common care-label shapes (a tumble-dry square with an X; a basin with a hand).
+- **Care-label badge:** a white tag with a dark (`#073642`) symbol, about 17 of the sprite's 48 units, top-right inside the sprite. Symbols are the standard ISO 3758 care symbols (the tumble-dry square and circle crossed out; the wash tub with a hand).
 - **Wet look:** wet items (in the open washer, the open dryer, or on the rack) are drawn about 15% darker with a few drip marks; rack items fade to dry over their `dryAt`.
 - **Night palette:** winter level background `#0B1E33` (night blue) with snow `#EAF2F8`; the dryer accent and lamp glow `#F2A81D`; dryer ring zones good `#859900`, heavy `#B58900`, packed `#DC322F` (reusing the washer ring colors).
 - **Damage looks:** shrunk (half size, tight outline), pilled (small dots along the edge), snagged (a pulled thread loop), creased (zig-zag fold lines), all in the outline color so they read on light and dark items.
@@ -1381,7 +1387,7 @@ Every item has the same thin outline and a subtle shadow, so light and dark garm
 | `washerWinter` (v0.4) | 6 | hand-wash rules: loose sweater, bagged sweater, tights loose (two majors), leggings refused by a bag, red flannel bleed, silk blouse bagged with socks |
 | `dryerRuns` (v0.4) | 12 | `evaluateDryer`: wet bulk, zone, slowest, cost, damp, violations, illegal codes (no-tumble loose and bagged, loose socks, heavy, exactly a third, packed, over full, three bags, empty) |
 | `dryerCosts` (v0.4) | 8 | `dryerCostMs` for each `dryTime` and across the zone boundaries |
-| `dryerZones` (v0.4) | 6 | `dryerZoneOf` at 800/801, 1600/1601, 2400/2401 |
+| `dryerZones` (v0.4) | 6 | `dryerZoneOf` at 533/534, 1067/1068, 1600/1601 |
 | `rackSpots` (v0.4) | 7 | spots per item: 0 (peg hanger), 1, 2 |
 | `winterPar` (v0.4) | 6 | `winterSchedule` makespan, peak spots and clips, and `parSeconds` for every winter level |
 | `winterRuns` (v0.4) | 11 | full event lists (with `unload` / `finish` waits) and the `replay` result: every winter par plan played at 0.7 s per action (3 stars), four mistake runs (no-tumble loose and in an unopened bag, unshaken hangs), and an inline level whose packed dryer run comes out damp and is dried again. The `expect` objects hold outcome, stars, total time, washes, sorted violations, the dryer runs, and the per-item outcomes. |
@@ -1395,8 +1401,9 @@ The reference replay (`winter_replay` in `verify_gdd.py`) also enforces the move
 | dryer: leggings_black + jeans_blue | DRY_NO_TUMBLE fatal |
 | dryer: jeans_blue + bag(beanie_navy, sock_black x2) | DRY_NO_TUMBLE fatal (the bag does not protect) |
 | dryer: jeans_blue + sock_black x2 (loose) | DRY_SMALL_LOOSE major x2 |
-| dryer: both 5-1 washes together | no violation, heavy, wet 115.6, 30240 ms |
-| dryer: puffer_navy alone | good (exactly 800 tenths), 16000 ms |
+| dryer: both 5-1 washes together | no violation, heavy, wet 105.6, 35585 ms |
+| dryer: puffer_navy alone | good (520 tenths, just under a third), 14600 ms |
+| rack: puffer_navy, jacket_navy or jacket_white | refused (dryer-only) |
 | washer: tee_white + sweater_wool_cream (loose) | WASH_HANDWASH_LOOSE major |
 | washer: jeans_blue + tights_black (loose) | SMALL_LOOSE major + WASH_HANDWASH_LOOSE major |
 | washer: jeans_blue + bag(leggings_black) | illegal BAG_NOT_SMALL |
@@ -1453,7 +1460,7 @@ The reference replay (`winter_replay` in `verify_gdd.py`) also enforces the move
 6. **Light loads:** in Tutorials 3 and 4 several optimal loads sit well under 70% (for example the 7% rag load in 3-2) because color and hygiene rules force them. They are never mistakes. If playtesters read the ring as "you did it wrong," consider hiding the zone label for loads that cannot be improved.
 7. **Decided in v0.3 (no longer open):** Zustand for state, zod for content validation, 0-based `loadIndex`, outcomes `finished | jam | abandon`, integer cycle cost in milliseconds, tint precedence, empty-bag handling, deploy in M0.
 8. **Later content:** detergent round (skip the softener trap). Tutorials 5 (dryer) and 6 (care labels) moved into v0.4.
-9. **Winter numbers [OPEN] (v0.4):** dryer drum 240 wet bulk; zones at one and two thirds; dryer cost `base + 5/tenth + 40/tenth above a third`; rack 8 spots and 8 clips; rack times 15, 40 and 80 s; winter par allowance `4 * items + 10`. All are config, set first by the reference model (M13) and then by playtests (M11 tools).
+9. **Winter numbers [OPEN] (v0.4):** dryer drum 160 wet bulk (round 2; was 240); zones at one and two thirds; dryer cost `base + 5/tenth + 40/tenth above a third`; rack 8 spots and 8 clips; rack times 15, 40 and 80 s; winter par allowance `4 * items + 10`. All are config, set first by the reference model (M13) and then by playtests (M11 tools).
 10. **Shake by drag only [decided; accessibility OPEN]:** the user chose drag-only shaking, which breaks tap parity for wrinkle-prone, no-tumble items (6.6). Default: keep a visually hidden "Shake out" button for keyboard and screen-reader users.
 11. **One-third dryer fill [decided]:** the user's rule. Common household advice ranges from one third to two thirds full, so the "good" zone is on the careful side; the heavy zone costs only time.
 12. **Polyester sheen [OPEN]:** a subtle hint that `quick` items dry fast. Remove it if playtests show players never need to discover it.
@@ -1549,3 +1556,4 @@ Design decisions from the 2026-11-30 planning session. Tutorials 1-4 are unchang
 | 50 | Winter par = zero-decision **schedule** of the par plan (washer, dryer, rack) + allowance `4 * items + 10`. Every winter level's wash count was checked minimal with a scratch model; M13 re-proves it in `verify_gdd.py`. | 9.7, 12.6 |
 | 51 | Cards `t5_dryer`, `t5_rack`, `t5_shake`, `t6_handwash`; rulebook pages 5 and 6; winter payoff indoors at night; texture outcome channel (snagged, pilled, creased) and shape `shrunk`. | 10, 11.1, 13.1 |
 | 52 | Milestones M12 to M16 added; fixture groups and tests for the winter stage listed. | 20, 21 |
+| 53 | Playtest fixes after M15: the washer's load ring in winter; a skip-timer button on each running machine; machine times in one format; bags move by drag only (no move button in the popover); auto-finish once only waiting is left (no Finish button or indicator); a lost beanie or tights shows an empty peg like a lost sock; rack items stay until the level ends (a spot is never freed); the dryer drum is 160 wet bulk (good up to 53.3); the puffer and jackets are dryer-only and the puffer's dry bulk is 26 (was 40), which moves the 2-3, 3-3 and 4-3 numbers; 5-1 drops two tees; Tutorial 4 (4-1 to 4-3) gets the background washer (`flags.parallel`, 9.4) and every running machine's Start button becomes its skip button; standard care-label symbols; debug shows the whole rulebook and a result-screen cheatsheet. | 5.4, 6.3, 6.6, 17 |

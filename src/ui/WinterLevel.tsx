@@ -13,12 +13,14 @@ import { abandonedRecord, finishedRecord, type RunMeta } from '../services/runRe
 import { analytics } from './analytics';
 import { bagDots } from './Bag';
 import { DEBUG, readParOverrides, withPar } from './debug';
+import { allRuleIds } from './Modals';
 import { WinterDebugPanel } from './DebugPanel';
 import { useItemDrag, type DropInfo } from './drag';
 import { Floor, floorPosFor } from './Floor';
 import { Hamper } from './Hamper';
 import { ItemButton, type DragBind } from './ItemButton';
 import { CardModal, RulebookModal } from './Modals';
+import { FillRing } from './Washer';
 import { Payoff } from './Payoff';
 import { progressStore } from './progressStore';
 import { hrefFor } from './router';
@@ -36,7 +38,8 @@ const SPOT_W = 38;          // one rack spot
 const SHAKE_MS = 400;
 
 const asBag = (id: string): WinterBagId | null => (id === 'bag:1' ? 1 : id === 'bag:2' ? 2 : null);
-const seconds = (ms: number) => (ms / 1000).toFixed(1);
+/** Every machine time on screen (Start, skip, Finish) uses this one format, so the numbers agree. */
+const seconds = (ms: number) => (Math.max(0, ms) / 1000).toFixed(1);
 
 /** The game clock, re-read a few times a second; a finished wash opens on the same beat (GDD 4). */
 function useClock(store: WinterStore): number {
@@ -79,6 +82,22 @@ function Countdown({ size, left }: { size: number; left: number }) {
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F2A81D" strokeWidth="4"
         strokeDasharray={`${Math.max(0, Math.min(1, left)) * c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
     </svg>
+  );
+}
+
+/**
+ * The Start button of a running machine becomes its skip button, in the same spot (levels 10+): it shows the
+ * seconds left and opens the machine, adding exactly the remaining time to the clock (the same as tapping it).
+ */
+function SkipStart({ remainingMs, label, className = '', onSkip }: { remainingMs: number; label: string; className?: string; onSkip(): void }) {
+  return (
+    <button type="button" className={`start skip ${className}`} aria-label={t(label, { s: seconds(remainingMs) })}
+      onClick={(ev) => { ev.stopPropagation(); onSkip(); }}>
+      <svg width="18" height="18" viewBox="0 0 14 14" aria-hidden="true">
+        <path d="M1 2 L7 7 L1 12 Z M7 2 L13 7 L7 12 Z" fill="currentColor" />
+      </svg>
+      <span className="cost">{seconds(remainingMs)}s</span>
+    </button>
   );
 }
 
@@ -153,14 +172,13 @@ function BagButton({ s, bag, size, liftedId, shaking, bind, onTap, style }: {
 }
 
 /** The bag popover (GDD 6.6): take wet items out one at a time; what stays inside stays bagged. */
-function WinterBagPopover({ s, bag, liftedId, bind, onPick, onMoveBag, onClose }: {
+function WinterBagPopover({ s, bag, liftedId, bind, onPick, onClose }: {
   s: WinterState; bag: WinterBagId; liftedId: string | null; bind: DragBind;
-  onPick(id: InstanceId): void; onMoveBag(bag: WinterBagId): void; onClose(): void;
+  onPick(id: InstanceId): void; onClose(): void;
 }) {
   const loc = s.sim.bagLoc[bag];
   const wet = loc === 'washer' || loc === 'dryer';
-  const action = loc === 'slot' ? 'level.bagToDrum' : loc === 'drum' ? 'level.bagFromDrum'
-    : loc === 'washer' ? 'level.bagToDryer' : 'level.bagFromDryer';
+  // Bags themselves move only by dragging (into the drum or dryer, or back to their slot).
   return (
     <div className="popover-backdrop" onClick={onClose}>
       <div className="bag-popover" role="dialog" aria-label={t('level.bagContents', { n: bag })} onClick={(e) => e.stopPropagation()}>
@@ -177,15 +195,6 @@ function WinterBagPopover({ s, bag, liftedId, bind, onPick, onMoveBag, onClose }
           {s.sim.bagItems[bag].length === 0 && <BagSprite size={44} filled={0} slots={6} />}
         </div>
         <div className="bag-popover-actions">
-          {s.sim.bagItems[bag].length > 0 && (
-            <button type="button" className="icon-button round" aria-label={t(action)} onClick={() => onMoveBag(bag)}>
-              <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-                <circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" strokeWidth="2.5" />
-                <path d={loc === 'drum' || loc === 'dryer' ? 'M14 18 L14 6 M9 10 L14 5 L19 10' : 'M14 4 L14 16 M9 12 L14 17 L19 12'}
-                  stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-              </svg>
-            </button>
-          )}
           <button type="button" className="icon-button round" aria-label={t('level.close')} onClick={onClose}>
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
@@ -207,8 +216,8 @@ interface MachineProps {
   onTapBag(bag: WinterBagId): void;
 }
 
-function WasherUnit({ s, now, liftedId, shaking, bind, onTapItem, onTapBag, onTap, onStart }: MachineProps & {
-  onTap(): void; onStart(): void;
+function WasherUnit({ s, now, liftedId, shaking, bind, onTapItem, onTapBag, onTap, onStart, onSkip }: MachineProps & {
+  onTap(): void; onStart(): void; onSkip(): void;
 }) {
   const { sim } = s;
   const running = sim.washer.running;
@@ -217,22 +226,32 @@ function WasherUnit({ s, now, liftedId, shaking, bind, onTapItem, onTapBag, onTa
   const last = sim.washes.at(-1);
   const left = running && last ? (sim.washer.doneAt - now) / last.eval.cycleCostMs : 0;
   const bagsHere = winterBagIds(s.level).filter((b) => sim.bagLoc[b] === 'drum' || sim.bagLoc[b] === 'washer');
+  // The load ring (GDD 6.5) wraps the window while loading; while running, the countdown takes its place.
+  const ring = s.level.flags.showFillRing;
   return (
     <div className="winter-machine washer-unit">
       <div className="control-strip">
-        <button type="button" className="start" disabled={!startable}
-          aria-label={startable && e ? t('level.startCost', { s: seconds(e.cycleCostMs) }) : t('level.start')}
-          onClick={(ev) => { ev.stopPropagation(); onStart(); }}>
-          <UiIcon name="play" size={18} />
-          {startable && e && <span className="cost">+{seconds(e.cycleCostMs)}s</span>}
-        </button>
+        {running
+          ? <SkipStart remainingMs={sim.washer.doneAt - now} label="level.skipWasher" onSkip={onSkip} />
+          : (
+            <button type="button" className="start" disabled={!startable}
+              aria-label={startable && e ? t('level.startTakes', { s: seconds(e.cycleCostMs) }) : t('level.start')}
+              onClick={(ev) => { ev.stopPropagation(); onStart(); }}>
+              <UiIcon name="play" size={18} />
+              {startable && e && <span className="cost">{seconds(e.cycleCostMs)}s</span>}
+            </button>
+          )}
       </div>
       <div className="porthole" style={{ width: PORT, height: PORT }}>
+        {ring && !running && (
+          <FillRing size={PORT} weight={e?.weight ?? 0} dryBulk={e?.dryBulk ?? 0}
+            wetBulkTenths={DEBUG ? e?.wetBulkTenths ?? 0 : undefined} />
+        )}
         {running && <Countdown size={PORT} left={left} />}
         <div className={`drum${e?.zone === 'overfull' && !running ? ' overfull' : ''}`} data-drop="drum" onClick={onTap}
-          role="button" aria-label={running ? t('level.openWasher') : t('level.drum')} style={{ inset: 6 }}>
+          role="button" aria-label={running ? t('level.openWasher') : t('level.drum')} style={{ inset: ring ? 11 : 6 }}>
           <div className={`porthole-chips${running ? ' tumbling' : ''}`}>
-            <PortholeChips d={PORT - 24} chips={running
+            <PortholeChips d={PORT - (ring ? 34 : 24)} chips={running
               ? [
                 ...last!.load.items.map((id) => (style: CSSProperties) => (
                   <span key={id} className="chip" style={style} aria-hidden="true"><ItemSprite def={content.itemsById[baseId(id)]!} size={CHIP} /></span>
@@ -260,8 +279,8 @@ function WasherUnit({ s, now, liftedId, shaking, bind, onTapItem, onTapBag, onTa
   );
 }
 
-function DryerUnit({ s, now, liftedId, shaking, bind, onTapItem, onTapBag, onTap, onStart }: MachineProps & {
-  onTap(): void; onStart(): void;
+function DryerUnit({ s, now, liftedId, shaking, bind, onTapItem, onTapBag, onTap, onStart, onSkip }: MachineProps & {
+  onTap(): void; onStart(): void; onSkip(): void;
 }) {
   const { sim } = s;
   const running = sim.dryer.running;
@@ -274,12 +293,16 @@ function DryerUnit({ s, now, liftedId, shaking, bind, onTapItem, onTapBag, onTap
   return (
     <div className="winter-machine dryer-unit" aria-label={t('level.dryer')}>
       <div className="control-strip">
-        <button type="button" className="start dryer-start" disabled={!startable}
-          aria-label={startable && d ? t('level.startDryer', { s: seconds(d.dryerCostMs) }) : t('level.dryer')}
-          onClick={(ev) => { ev.stopPropagation(); onStart(); }}>
-          <UiIcon name="play" size={18} />
-          {startable && d && <span className="cost">+{seconds(d.dryerCostMs)}s</span>}
-        </button>
+        {running
+          ? <SkipStart remainingMs={sim.dryer.doneAt - now} label="level.skipDryer" className="dryer-start" onSkip={onSkip} />
+          : (
+            <button type="button" className="start dryer-start" disabled={!startable}
+              aria-label={startable && d ? t('level.startDryer', { s: seconds(d.dryerCostMs) }) : t('level.dryer')}
+              onClick={(ev) => { ev.stopPropagation(); onStart(); }}>
+              <UiIcon name="play" size={18} />
+              {startable && d && <span className="cost">{seconds(d.dryerCostMs)}s</span>}
+            </button>
+          )}
       </div>
       <div className="porthole" style={{ width: PORT, height: PORT }}>
         {!running && <DryerRing size={PORT} wetBulkTenths={d?.wetBulkTenths ?? 0} zone={d?.zone ?? 'good'} />}
@@ -302,11 +325,13 @@ function DryerUnit({ s, now, liftedId, shaking, bind, onTapItem, onTapBag, onTap
   );
 }
 
-/** The rack (GDD 6.6): 8 spots in hanging order, the peg hanger for small items, and the dry basket. */
+/**
+ * The rack (GDD 6.6): 8 spots in hanging order, clips for small items, and the basket for dryer output.
+ * Everything hung stays on the rack until the level ends; a dry item just stops looking wet.
+ */
 function RackUnit({ s, now, onTap }: { s: WinterState; now: number; onTap(): void }) {
   const { sim } = s;
   const hanging = Object.entries(sim.hung)
-    .filter(([, h]) => h.dryAt > now)
     .sort((a, b) => a[1].at - b[1].at);
   let spot = 0;
   const onSpots = hanging.filter(([, h]) => h.spots > 0).map(([id, h]) => {
@@ -315,8 +340,7 @@ function RackUnit({ s, now, onTap }: { s: WinterState; now: number; onTap(): voi
     return { id, h, x };
   });
   const onPegs = hanging.filter(([, h]) => h.spots === 0);
-  const basket = Object.keys(sim.where).filter((id) => sim.where[id] === 'done'
-    || (sim.where[id] === 'rack' && sim.hung[id]!.dryAt <= now)).length;
+  const basket = Object.keys(sim.where).filter((id) => sim.where[id] === 'done').length;
   const folded = !s.level.flags.rack;
   return (
     <section className={`rack${folded ? ' folded' : ''}`} data-drop="rack" onClick={onTap}
@@ -339,14 +363,11 @@ function RackUnit({ s, now, onTap }: { s: WinterState; now: number; onTap(): voi
           </span>
         );
       })}
+      {/* Small items clip onto the rack's end and take no spot (GDD 6.6). */}
       <div className="peg-hanger" aria-label={t('level.pegs')}>
-        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="14" r="12" fill="none" stroke={'#93A1A1'} strokeWidth="2.5" />
-          <path d="M20 2 L20 -6" stroke={'#93A1A1'} strokeWidth="2" />
-        </svg>
         <div className="pegs">
-          {onPegs.map(([id]) => (
-            <ItemSprite key={id} def={content.itemsById[baseId(id)]!} size={22} wet />
+          {onPegs.map(([id, h]) => (
+            <ItemSprite key={id} def={content.itemsById[baseId(id)]!} size={22} wet={h.dryAt > now} />
           ))}
         </div>
       </div>
@@ -364,7 +385,9 @@ function RackUnit({ s, now, onTap }: { s: WinterState; now: number; onTap(): voi
 
 export function WinterPlay({ levelId, onRetry }: { levelId: string; onRetry(): void }) {
   const progress = progressStore();
-  const seenCards = useStore(progress, (p) => p.save.seenCards);
+  const savedCards = useStore(progress, (p) => p.save.seenCards);
+  // Debug mode opens every rulebook page, without marking anything as seen in the save.
+  const seenCards = DEBUG ? allRuleIds() : savedCards;
   const [store] = useState<WinterStore>(() => {
     const base = content.levels.find((l) => l.id === levelId)!;
     const level = DEBUG ? withPar(base, readParOverrides()[levelId]) : base;
@@ -438,8 +461,9 @@ export function WinterPlay({ levelId, onRetry }: { levelId: string; onRetry(): v
       }
       return;
     }
+    if ((to as string) === 'slots') return;   // the bag column only takes bags
     const def = content.itemsById[baseId(id)]!;
-    const pos = to === 'floor' ? floorPosFor(local, spriteSize(def.bulk), WINTER_FLOOR) : undefined;
+    const pos = to === 'floor' ? floorPosFor(local, spriteSize(def.bulk), store.getState().level.flags.dryer ? WINTER_FLOOR : undefined) : undefined;
     if (!st.place(id, to, pos)) refuse(to);
   }, [store, refuse]);
   const onShake = useCallback((id: InstanceId) => {
@@ -471,8 +495,8 @@ export function WinterPlay({ levelId, onRetry }: { levelId: string; onRetry(): v
   }
 
   const { sim } = s;
-  const canFinish = s.phase === 'playing' && sim.canFinish();
-  const finishWait = canFinish ? sim.lastFinish(now) - now : 0;
+  // Parallel levels (4-1 to 4-3, round 2): the same washer and clock, with no dryer and no rack.
+  const hasDryer = !!s.level.flags.dryer;
   const slotBags = winterBagIds(s.level).filter((b) => sim.bagLoc[b] === 'slot');
   const selectedWet = s.selected !== null && sim.isWet(s.selected);
   const placeButton = (to: PlaceTo, key: string, vars: Record<string, number> = {}) => (
@@ -483,7 +507,7 @@ export function WinterPlay({ levelId, onRetry }: { levelId: string; onRetry(): v
   );
 
   return (
-    <main className="level winter" onPointerDownCapture={actions.interact}>
+    <main className={`level ${hasDryer ? 'winter' : 'parallel'}`} onPointerDownCapture={actions.interact}>
       <header className="top-bar">
         <button type="button" className="icon-button" aria-label={t('level.rulebook')}
           disabled={s.phase !== 'playing' || s.paused || seenCards.length === 0} onClick={() => actions.setRulebook(true)}>
@@ -491,13 +515,6 @@ export function WinterPlay({ levelId, onRetry }: { levelId: string; onRetry(): v
         </button>
         <Timer read={s.timeMs} />
         <span className="row">
-          {canFinish && (
-            <button type="button" className="finish" onClick={() => actions.finish()}
-              aria-label={finishWait > 0 ? t('level.finishWait', { s: seconds(finishWait) }) : t('level.finish')}>
-              <UiIcon name="play" size={16} />
-              <span>{finishWait > 0 ? `+${seconds(finishWait)}s` : t('level.finish')}</span>
-            </button>
-          )}
           <button type="button" className="icon-button" aria-label={t('level.menu')} aria-expanded={quickOpen}
             disabled={s.phase !== 'playing'} onClick={() => setQuickOpen((o) => !o)}>
             <UiIcon name="gear" />
@@ -532,18 +549,18 @@ export function WinterPlay({ levelId, onRetry }: { levelId: string; onRetry(): v
 
       <section className="winter-machines">
         <WasherUnit s={s} now={now} liftedId={drag?.id ?? null} shaking={shaking} bind={bind} onTapItem={onTapItem} onTapBag={onTapBag}
-          onTap={tapTarget('drum', 'washer')} onStart={() => actions.startWasher()} />
-        <DryerUnit s={s} now={now} liftedId={drag?.id ?? null} shaking={shaking} bind={bind} onTapItem={onTapItem} onTapBag={onTapBag}
-          onTap={tapTarget('dryer', 'dryer')} onStart={() => actions.startDryer()} />
+          onTap={tapTarget('drum', 'washer')} onStart={() => actions.startWasher()} onSkip={() => actions.unload('washer')} />
+        {hasDryer && <DryerUnit s={s} now={now} liftedId={drag?.id ?? null} shaking={shaking} bind={bind} onTapItem={onTapItem} onTapBag={onTapBag}
+          onTap={tapTarget('dryer', 'dryer')} onStart={() => actions.startDryer()} onSkip={() => actions.unload('dryer')} />}
         {s.level.bags > 0 && (
-          <div className="winter-bag-slots">
+          <div className="winter-bag-slots" data-drop="slots">
             {winterBagIds(s.level).map((b) => slotBags.includes(b)
               ? <BagButton key={b} s={s} bag={b} size={40} liftedId={drag?.id ?? null} shaking={shaking} bind={bind} onTap={onTapBag} />
               : <span key={b} className="bag-slot-empty small" aria-hidden="true" />)}
           </div>
         )}
       </section>
-      <RackUnit s={s} now={now} onTap={tapTarget('rack')} />
+      {hasDryer && <RackUnit s={s} now={now} onTap={tapTarget('rack')} />}
       <Floor
         s={s}
         liftedId={drag?.id ?? null}
@@ -552,7 +569,7 @@ export function WinterPlay({ levelId, onRetry }: { levelId: string; onRetry(): v
         onTapFloor={(point) => {
           if (!s.selected) return;
           const def = content.itemsById[baseId(s.selected)]!;
-          if (!actions.placeSelected('floor', floorPosFor(point, spriteSize(def.bulk), WINTER_FLOOR))) refuse('floor');
+          if (!actions.placeSelected('floor', floorPosFor(point, spriteSize(def.bulk), hasDryer ? WINTER_FLOOR : undefined))) refuse('floor');
         }}
       />
       <Hamper s={{ hamperOrder: s.hamperOrder, selected: s.selected, where: sim.where }} liftedId={drag?.id ?? null}
@@ -560,11 +577,23 @@ export function WinterPlay({ levelId, onRetry }: { levelId: string; onRetry(): v
 
       <div className="sr-only-group">
         {placeButton('drum', 'level.toDrum')}
-        {placeButton('dryer', 'level.toDryer')}
+        {hasDryer && placeButton('dryer', 'level.toDryer')}
         {s.level.flags.rack && placeButton('rack', 'level.toRack')}
         {placeButton('floor', 'level.toFloor')}
         {placeButton('hamper', 'level.toHamper')}
         {winterBagIds(s.level).map((b) => placeButton(`bag:${b}`, 'level.toBag', { n: b }))}
+        {/* Bags move only by dragging on screen; these hidden buttons keep it possible without a pointer. */}
+        {winterBagIds(s.level).filter((b) => sim.bagItems[b].length > 0).map((b) => {
+          const loc = sim.bagLoc[b];
+          const to = loc === 'slot' ? 'drum' : loc === 'drum' ? 'slot' : loc === 'washer' ? 'dryer' : 'washer';
+          const key = loc === 'slot' ? 'level.bagToDrum' : loc === 'drum' ? 'level.bagFromDrum' : loc === 'washer' ? 'level.bagToDryer' : 'level.bagFromDryer';
+          return (
+            <button key={`move${b}`} type="button" className="sr-only"
+              onClick={() => { if (!actions.moveBag(b, to)) refuse(to === 'dryer' ? 'dryer' : `bag:${b}`); }}>
+              {t(key)}
+            </button>
+          );
+        })}
         {/* TODO(GDD-OPEN): the hidden shake button for keyboard and screen readers (GDD 6.6, 22.10). */}
         <button type="button" className="sr-only" disabled={!selectedWet}
           onClick={() => s.selected && actions.shake(s.selected)}>{t('level.shakeOut')}</button>
@@ -586,12 +615,6 @@ export function WinterPlay({ levelId, onRetry }: { levelId: string; onRetry(): v
       {s.openBag !== null && s.phase === 'playing' && (
         <WinterBagPopover s={s} bag={s.openBag} liftedId={drag?.id ?? null} bind={bind}
           onPick={(id) => { actions.setOpenBag(null); actions.toggleSelect(id); }}
-          onMoveBag={(bag) => {
-            const loc = sim.bagLoc[bag];
-            const to = loc === 'slot' ? 'drum' : loc === 'drum' ? 'slot' : loc === 'washer' ? 'dryer' : 'washer';
-            if (!actions.moveBag(bag, to)) refuse(to === 'dryer' ? 'dryer' : `bag:${bag}`);
-            actions.setOpenBag(null);
-          }}
           onClose={() => actions.setOpenBag(null)} />
       )}
 

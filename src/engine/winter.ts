@@ -78,12 +78,11 @@ export class WinterSim {
     return false;
   }
 
-  /** Spots and peg-hanger clips in use at clock `t`. */
-  rackUse(t: number): { spots: number; clips: number } {
+  /** Spots and peg-hanger clips in use. Items stay on the rack until the level ends, dry or not. */
+  rackUse(_t?: number): { spots: number; clips: number } {
     let spots = 0;
     let clips = 0;
     for (const h of Object.values(this.hung)) {
-      if (h.dryAt <= t) continue;
       if (h.spots === 0) clips += 1;
       else spots += h.spots;
     }
@@ -91,7 +90,7 @@ export class WinterSim {
   }
 
   canHang(id: InstanceId, t: number): boolean {
-    if (!this.level.flags.rack || !this.isWet(id)) return false;
+    if (!this.level.flags.rack || !this.isWet(id) || this.def(id).dryerOnly) return false;
     const use = this.rackUse(t);
     const spots = rackSpotsFor(this.def(id), this.cfg);
     return spots === 0 ? use.clips + 1 <= this.cfg.rackPegClips : use.spots + spots <= this.cfg.rackSpots;
@@ -161,12 +160,14 @@ export class WinterSim {
         const { item: id, to } = ev;
         if (!(id in this.where)) throw new ReplayError(`unknown item ${id}`);
         if (to === 'dryer') {
+          if (!this.level.flags.dryer) throw new ReplayError('this level has no dryer');
           if (!this.isWet(id)) throw new ReplayError(`${id} cannot go to the dryer now`);
           this.takeOut(id);
           this.where[id] = 'dryer';
         } else if (to === 'rack') {
           if (!this.level.flags.rack) throw new ReplayError('this level has no rack');
           if (!this.isWet(id)) throw new ReplayError(`${id} cannot go to the rack now`);
+          if (this.def(id).dryerOnly) throw new ReplayError(`${id} must go to the dryer`);
           if (!this.canHang(id, ev.t)) throw new ReplayError('rack full');
           const def = this.def(id);
           if (def.wrinkles && !this.shaken.has(id)) {
@@ -215,6 +216,17 @@ export class WinterSim {
         if (!m.running) throw new ReplayError(`the ${ev.machine} is not running`);
         this.minNextT = this.checkWait(ev, m.doneAt);
         m.running = false;
+        if (ev.machine === 'washer' && !this.level.flags.dryer) {
+          // A parallel level (no dryer): a finished wash is simply done, and its bags go back to their slots.
+          for (const id of Object.keys(this.where)) if (this.where[id] === 'washer') this.where[id] = 'done';
+          for (const b of BAGS) {
+            if (this.bagLoc[b] === 'washer') {
+              for (const id of this.bagItems[b]) this.where[id] = 'done';
+              this.bagItems[b] = [];
+              this.bagLoc[b] = 'slot';
+            }
+          }
+        }
         if (ev.machine === 'dryer') {
           const run = this.dryerLoad();
           const inside = [...run.items, ...run.bags.flat()];
@@ -258,6 +270,7 @@ export class WinterSim {
         break;
       }
       case 'startDryer': {
+        if (!this.level.flags.dryer) throw new ReplayError('this level has no dryer');
         if (this.dryer.running) throw new ReplayError('the dryer is running');
         const run = this.dryerLoad();
         const d = evaluateDryer(this.defs, run, this.cfg);

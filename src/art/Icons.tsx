@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { content } from '../content';
 import type { ItemOutcome } from '../engine';
-import { BagSprite, ItemSprite } from './ItemSprite';
+import { BagSprite, CareSymbol, ItemSprite } from './ItemSprite';
 import { itemColors, ui } from './palette';
 
 function Item({ id, size = 44, outcome }: { id: string; size?: number; outcome?: ItemOutcome }) {
@@ -55,23 +55,11 @@ function Rack({ size = 56 }: { size?: number }) {
   );
 }
 
-/** A care-label tag drawn large for the rulebook and cards (GDD 5.4). */
+/** A care-label symbol drawn large for the rulebook and cards (GDD 5.4); the same symbol as on the sprites. */
 function CareLabel({ kind, size = 36 }: { kind: 'noTumble' | 'handWash'; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 13 12" aria-hidden="true">
-      <rect x="0.5" y="0.5" width="12" height="11" rx="1.5" fill={ui.cream} stroke={ui.outline} strokeWidth="0.6" />
-      {kind === 'noTumble'
-        ? (
-          <g fill="none" stroke={ui.outline} strokeWidth="0.7">
-            <rect x="2.5" y="2" width="8" height="8" /><circle cx="6.5" cy="6" r="2.6" />
-            <path d="M1.5 1 L11.5 11 M11.5 1 L1.5 11" strokeWidth="0.9" />
-          </g>
-        )
-        : (
-          <g fill="none" stroke={ui.outline} strokeWidth="0.7" strokeLinejoin="round">
-            <path d="M2 5 L11 5 L9.5 10 L3.5 10 Z" /><path d="M5 5 L5 2.5 Q6.5 1 8 2.5 L8 5" />
-          </g>
-        )}
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <CareSymbol kind={kind} />
     </svg>
   );
 }

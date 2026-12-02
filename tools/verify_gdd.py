@@ -44,7 +44,7 @@ ITEMS = {
  "jeans_lightwash": ("Light-wash jeans", 14, 14, "low", "dark", False, "flex", False, False),
  "jacket_white": ("White light jacket", 10, 18, "low", "light", False, "dirty", False, False),
  "jacket_navy": ("Navy jacket", 10, 18, "low", "dark", False, "flex", False, False),
- "puffer_navy": ("Navy puffer jacket", 12, 40, "high", "dark", False, "flex", False, False),
+ "puffer_navy": ("Navy puffer jacket", 12, 26, "high", "dark", False, "flex", False, False),   # round 2: 40 -> 26 so it dries in a third of the 160 dryer
  "towel_white": ("Fluffy white towel", 10, 12, "medium", "light", False, "clean", False, True),
  "towel_pastel": ("Pastel towel", 10, 12, "medium", "light", False, "clean", False, False),
  "towel_navy": ("Navy towel", 10, 12, "medium", "dark", False, "clean", False, False),
@@ -92,13 +92,16 @@ for _k, (_item, _care) in WINTER_ITEMS.items():
     ITEMS[_k] = _item
     CARE[_k] = _care
 
+# Round 2: outerwear that must be machine-dried; the rack refuses it.
+DRYER_ONLY = {"puffer_navy", "jacket_navy", "jacket_white"}
+
 def base(i): return i.split("#")[0]
 
 def it(i):
     n, w, b, s, t, bl, h, sm, sh = ITEMS[base(i)]
     tu, hw, wr, dt = CARE[base(i)]
     return dict(id=i, defId=base(i), name=n, W=w, B=b, swell=s, tier=t, bleeds=bl, hygiene=h, small=sm, shedder=sh,
-                tumble=tu, handWash=hw, wrinkles=wr, dryTime=dt)
+                tumble=tu, handWash=hw, wrinkles=wr, dryTime=dt, dryerOnly=base(i) in DRYER_ONLY)
 
 def baggable(i):
     """Bags take small items and, from v0.4, hand-wash items (GDD 5.3)."""
@@ -237,7 +240,7 @@ def consequences(load, level_seed, load_index, cfg=CFG):
     return out
 
 # ---------------------------------------------------------------- winter stage (v0.4): dryer, rack, clock
-DRYER_WET_T, DRYER_GOOD_T, DRYER_HEAVY_T = 2400, 800, 1600          # GDD 6.6: drum 240 wet bulk; 1/3, 2/3
+DRYER_WET_T, DRYER_GOOD_T, DRYER_HEAVY_T = 1600, 533, 1067          # GDD 6.6: drum 160 wet bulk; 1/3, 2/3 (round 2)
 DRYER_BASE_MS = {"quick": 6000, "normal": 9000, "slow": 12000}       # GDD 9.5
 DRYER_MS_PER_T, DRYER_EXTRA_MS_PER_T = 5, 40
 RACK_SPOTS, RACK_CLIPS, RACK_LARGE_BULK = 8, 8, 20                   # GDD 6.6
@@ -284,10 +287,11 @@ def winter_par_seconds(makespan_ms, m10, n_items):
     return (makespan_ms + 100 * m10 * (4 * n_items + 10) + 500) // 1000
 
 def rack_peaks(hung):
-    """hung = [(hangAt, dryAt, spots, clips)] -> peak spots and clips in use at any moment."""
+    """hung = [(hangAt, dryAt, spots, clips)] -> peak spots and clips in use at any moment.
+    Round 2: an item stays on the rack until the level ends, so nothing frees up once dry."""
     peak_s = peak_c = 0
     for t in sorted({h[0] for h in hung}):
-        live = [h for h in hung if h[0] <= t < h[1]]
+        live = [h for h in hung if h[0] <= t]
         peak_s = max(peak_s, sum(h[2] for h in live)); peak_c = max(peak_c, sum(h[3] for h in live))
     return peak_s, peak_c
 
@@ -316,8 +320,10 @@ class ReplayError(Exception):
     pass
 
 def winter_replay(lv, events):
-    """Re-simulates a winter run from its decision events (GDD 9.4, 13, 15) and scores it."""
-    winter = lv["winter"]
+    """Re-simulates a winter run from its decision events (GDD 9.4, 13, 15) and scores it. Also replays the
+    round-2 `parallel` levels (4-1 to 4-3): the same clock, no dryer and no rack, a finished wash is done."""
+    winter = lv.get("winter") or dict(rack=False, washes=None)
+    has_dryer = "winter" in lv
     where = {i: "hamper" for i in instance_ids(lv)}   # hamper|floor|drum|bag|washer|dryer|rack|done
     bag_of = {}                                        # item -> bag number, while where == "bag"
     bag_loc = {1: "slot", 2: "slot"}                   # slot|drum|washer|dryer
@@ -364,12 +370,14 @@ def winter_replay(lv, events):
                 else:
                     where[i] = to
             elif to == "dryer":
+                if not has_dryer: raise ReplayError("this level has no dryer")
                 if not wet(i): raise ReplayError(f"{i} cannot go to the dryer now")
                 take_out(i); where[i] = "dryer"
             elif to == "rack":
                 if not winter["rack"]: raise ReplayError("this level has no rack")
                 if not wet(i): raise ReplayError(f"{i} cannot go to the rack now")
-                live = [h for h in hung.values() if h[0] > ev["t"]]
+                if it(i)["dryerOnly"]: raise ReplayError(f"{i} must go to the dryer")
+                live = list(hung.values())   # round 2: rack items stay until the level ends
                 sp = rack_spots(i)
                 if sp and sum(h[1] for h in live) + sp > RACK_SPOTS: raise ReplayError("rack full")
                 if not sp and sum(1 for h in live if h[1] == 0) + 1 > RACK_CLIPS: raise ReplayError("peg hanger full")
@@ -400,6 +408,13 @@ def winter_replay(lv, events):
             if not m["running"]: raise ReplayError(f"the {ev['machine']} is not running")
             last = check_wait(ev, m["doneAt"])
             m["running"] = False
+            if ev["machine"] == "washer" and not has_dryer:   # no dryer: a finished wash is done, bags go back
+                for i, w_ in where.items():
+                    if w_ == "washer": where[i] = "done"
+                for b in (1, 2):
+                    if bag_loc[b] == "washer":
+                        for i in in_bag(b): bag_of.pop(i); where[i] = "done"
+                        bag_loc[b] = "slot"
             if ev["machine"] == "dryer":
                 inside = [i for i, w_ in where.items() if w_ == "dryer"] + [i for b in (1, 2) if bag_loc[b] == "dryer" for i in in_bag(b)]
                 if dryer["packed"]:
@@ -423,6 +438,7 @@ def winter_replay(lv, events):
             if not wet(ev["item"]): raise ReplayError(f"{ev['item']} is not wet")
             shaken.add(ev["item"])
         elif ty == "startDryer":
+            if not has_dryer: raise ReplayError("this level has no dryer")
             if dryer["running"]: raise ReplayError("the dryer is running")
             bags_in = [b for b in (1, 2) if bag_loc[b] == "dryer"]
             run = {"items": [i for i, w_ in where.items() if w_ == "dryer"], "bags": [in_bag(b) for b in bags_in]}
@@ -551,12 +567,54 @@ def plan_events(lv, step=700):
     emit(type="levelEnd", outcome="finished")
     return ev
 
+def parallel_plan_events(lv, step=700):
+    """Plays a parallel level's par solution with overlap (round 2): while a wash runs, fill the next load (loose
+    items and bags), then open the washer (waiting only the remaining time) and start the next. Ends with Finish."""
+    pool = {}
+    for i in instance_ids(lv): pool.setdefault(base(i), []).append(i)
+    take = lambda d: pool[d].pop(0)
+    ev, t = [], 0
+    bag_loc = {1: "slot", 2: "slot"}
+    washer_done = None
+    def emit(**e): ev.append(dict(t=t, **e))
+    def unload():
+        nonlocal t, washer_done
+        t += step; wait = max(0, washer_done - t); emit(type="unload", machine="washer", waitMs=wait); t += wait
+        for k in (1, 2):
+            if bag_loc[k] == "washer": bag_loc[k] = "slot"
+        washer_done = None
+    for ld in lv["loads"]:
+        loose = [take(d) for d in ld["items"]]
+        filled = []
+        for contents in ld["bags"]:
+            b = next(k for k in (1, 2) if bag_loc[k] == "slot" and k not in [x for x, _ in filled])
+            items = [take(d) for d in contents]
+            for i in items:
+                t += step; emit(type="place", item=i, to=f"bag:{b}")
+            filled.append((b, items))
+        if washer_done is not None: unload()   # the previous wash comes out; the drum is free again
+        for i in loose:
+            t += step; emit(type="place", item=i, to="drum")
+        for b, _ in filled:
+            t += step; emit(type="bagToDrum", bag=b); bag_loc[b] = "drum"
+        t += step
+        cost = evaluate({"items": loose, "bags": [x for _, x in filled]})["costMs"]
+        emit(type="start", cycleCostMs=cost); washer_done = t + cost
+        for b, _ in filled: bag_loc[b] = "washer"
+    unload()
+    t += step; emit(type="finish", waitMs=0)
+    emit(type="levelEnd", outcome="finished")
+    return ev
+
 # ---------------------------------------------------------------- levels
 def L(items, bags=None): return {"items": items, "bags": bags or []}
 
 LEVELS = {}
-def level(id, tutorial, seed, m10, loads, card=None, small=False):
-    LEVELS[id] = dict(id=id, tutorial=tutorial, seed=seed, m10=m10, m=m10 / 10, loads=loads, card=card, small=small)
+def level(id, tutorial, seed, m10, loads, card=None, small=False, parallel=False):
+    """`parallel` (round 2, 4-1 to 4-3): the washer runs in the background on the winter clock (9.4) with no
+    dryer or rack; a finished wash is simply done. Par stays the classic sum-of-cycles formula (9.3)."""
+    LEVELS[id] = dict(id=id, tutorial=tutorial, seed=seed, m10=m10, m=m10 / 10, loads=loads, card=card, small=small,
+                      parallel=parallel)
 
 level("1-1", 1, 11010, 16, [
   L(["tee_white", "shirt_white", "tee_mint"]),
@@ -592,16 +650,16 @@ level("3-3", 3, 13030, 13, [
   L(["puffer_navy", "jacket_navy"])])
 level("4-1", 4, 14010, 16, [
   L(["tee_white", "hoodie_white"], [["sock_white", "sock_white", "undies_white"]]),
-  L(["jeans_blue", "shirt_black", "tee_black"], [["sock_black", "sock_black", "undies_black"]])], card="t4_bags", small=True)
+  L(["jeans_blue", "shirt_black", "tee_black"], [["sock_black", "sock_black", "undies_black"]])], card="t4_bags", small=True, parallel=True)
 level("4-2", 4, 14020, 13, [
   L(["tee_white", "hoodie_white", "sheet_white"], [["undies_white", "undies_white", "sock_white", "sock_white"]]),
   L(["hoodie_navy", "jeans_blue", "shirt_black"], [["undies_black", "sock_black", "sock_black", "sock_worn_navy", "sock_worn_navy"]]),
-  L(["rag_grey", "rag_blue", "jacket_white", "jeans_lightwash", "trousers_black"], [["undies_worn"]])], small=True)
+  L(["rag_grey", "rag_blue", "jacket_white", "jeans_lightwash", "trousers_black"], [["undies_worn"]])], small=True, parallel=True)
 level("4-3", 4, 14030, 12, [
   L(["duvet_white", "hoodie_white", "tee_white"], [["sock_white", "sock_white", "undies_white"]]),
   L(["curtain_dark", "shirt_black", "tee_red", "towel_navy", "jeans_lightwash"], [["sock_black", "sock_black", "sock_black", "sock_black", "undies_black", "undies_black"]]),
   L(["rag_grey", "rag_blue", "rag_white", "jacket_white"]),
-  L(["puffer_navy", "trousers_black"], [["sock_worn_navy", "sock_worn_navy"]])], small=True)
+  L(["puffer_navy", "trousers_black"], [["sock_worn_navy", "sock_worn_navy"]])], small=True, parallel=True)
 
 # ---- winter stage (v0.4, GDD 12.8, 12.9): each wash carries its drying plan (dryer run + rack)
 def Wash(load, dryer=None, rack=None): return dict(load=load, dryer=dryer, rack=rack or [])
@@ -610,11 +668,11 @@ def winter_level(id, tutorial, seed, m10, washes, card=None, small=False, rack=T
     LEVELS[id] = dict(id=id, tutorial=tutorial, seed=seed, m10=m10, m=m10 / 10, loads=[w["load"] for w in washes],
                       card=card, small=small, winter=dict(washes=washes, rack=rack))
 
-winter_level("5-1", 5, 15010, 16, [
-  Wash(L(["hoodie_white", "towel_white", "towel_pastel", "tee_white", "tee_mint"]),
-       L(["hoodie_white", "towel_white", "towel_pastel", "tee_white", "tee_mint"])),
-  Wash(L(["jeans_blue", "hoodie_navy", "towel_navy", "tee_black", "tee_grey"]),
-       L(["jeans_blue", "hoodie_navy", "towel_navy", "tee_black", "tee_grey"]))], card="t5_dryer", rack=False)
+winter_level("5-1", 5, 15010, 16, [   # round 2: one tee fewer per wash, so each dries in a third of the 160 dryer
+  Wash(L(["hoodie_white", "towel_white", "towel_pastel", "tee_white"]),
+       L(["hoodie_white", "towel_white", "towel_pastel", "tee_white"])),
+  Wash(L(["jeans_blue", "hoodie_navy", "towel_navy", "tee_black"]),
+       L(["jeans_blue", "hoodie_navy", "towel_navy", "tee_black"]))], card="t5_dryer", rack=False)
 winter_level("5-2", 5, 15020, 14, [
   Wash(L(["hoodie_white", "towel_white", "tee_white", "sport_tee_white"]),
        L(["hoodie_white", "towel_white", "tee_white"]), ["sport_tee_white"]),
@@ -638,22 +696,23 @@ winter_level("6-2", 6, 16020, 13, [
        L(["jeans_blue", "towel_navy", "shirt_black"], [["sock_black", "sock_black"]]),
        ["sweater_wool_grey", "tights_black", "leggings_black", "fleece_navy"]),
   Wash(L(["sheet_white", "tee_white", "sport_tee_white", "towel_pastel"], [["sock_white", "sock_white", "undies_white"]]),
-       L(["sheet_white", "tee_white", "towel_pastel"], [["sock_white", "sock_white", "undies_white"]]), ["sport_tee_white"])],
+       L(["sheet_white", "towel_pastel"], [["sock_white", "sock_white", "undies_white"]]), ["sport_tee_white", "tee_white"])],
   small=True)
 winter_level("6-3", 6, 16030, 12, [
   Wash(L(["tee_white", "hoodie_white", "shirt_white"], [["sweater_wool_cream"], ["blouse_silk", "sock_white", "sock_white"]]),
        L(["tee_white", "hoodie_white", "shirt_white"], [["sock_white", "sock_white"]]), ["sweater_wool_cream", "blouse_silk"]),
-  Wash(L(["flannel_red", "jeans_blue", "towel_navy", "leggings_black", "sport_tee_black"], [["beanie_navy", "sock_black", "sock_black"]]),
-       L(["jeans_blue", "towel_navy", "flannel_red"], [["sock_black", "sock_black"]]), ["leggings_black", "sport_tee_black", "beanie_navy"]),
+  Wash(L(["flannel_red", "jeans_blue", "towel_navy", "jacket_navy", "leggings_black", "sport_tee_black"], [["beanie_navy", "sock_black", "sock_black"]]),
+       L(["jeans_blue", "towel_navy", "jacket_navy"], [["sock_black", "sock_black"]]), ["leggings_black", "sport_tee_black", "beanie_navy", "flannel_red"]),
   Wash(L(["rag_grey", "rag_blue", "rag_white", "jacket_white"]),
        L(["rag_grey", "rag_blue", "rag_white", "jacket_white"])),
-  Wash(L(["puffer_navy", "jacket_navy"]), L(["puffer_navy"]), ["jacket_navy"])], small=True)
+  Wash(L(["puffer_navy"]), L(["puffer_navy"]))], small=True)
 
 WINTER = [lid for lid, lv in LEVELS.items() if "winter" in lv]
+PARALLEL = [lid for lid, lv in LEVELS.items() if lv.get("parallel")]
 
 EXPECTED_PAR = {"1-1": 59, "1-2": 70, "1-3": 85, "2-1": 104, "2-2": 116, "2-3": 126,
-                "3-1": 81, "3-2": 95, "3-3": 127, "4-1": 85, "4-2": 123, "4-3": 140,
-                "5-1": 119, "5-2": 133, "5-3": 119, "6-1": 153, "6-2": 187, "6-3": 202}
+                "3-1": 81, "3-2": 95, "3-3": 126, "4-1": 85, "4-2": 123, "4-3": 139,
+                "5-1": 105, "5-2": 133, "5-3": 119, "6-1": 153, "6-2": 187, "6-3": 202}
 EXPECTED_MIN_LOADS = {"1-1": 2, "1-2": 2, "1-3": 2, "2-1": 2, "2-2": 3, "2-3": 3,
                       "3-1": 2, "3-2": 3, "3-3": 4, "4-1": 2, "4-2": 3, "4-3": 4,
                       "5-1": 2, "5-2": 2, "5-3": 2, "6-1": 2, "6-2": 2, "6-3": 4}
@@ -750,7 +809,7 @@ TRAPS = [
  ("3-3 red towel in lights", T(["towel_red", "towel_white"]), {("COLOR_BLEED", "fatal")}, False),
  ("3-3 white towel in darks", T(["towel_white", "towel_navy"]), {("COLOR_DYE", "fatal")}, False),
  ("3-3 jacket_navy in clean darks (jam)", T(["curtain_dark", "towel_navy", "towel_red", "shirt_black", "tee_black", "jeans_lightwash", "trousers_black", "jacket_navy"]), set(), True),
- ("3-3 puffer in dirty load (jam + lint)", T(["puffer_navy", "rag_grey", "rag_blue", "rag_white", "jacket_white"]), {("COLOR_LINT", "minor")}, True),
+ ("3-3 puffer in dirty load (lint; round 2: the lighter puffer no longer jams it)", T(["puffer_navy", "rag_grey", "rag_blue", "rag_white", "jacket_white"]), {("COLOR_LINT", "minor")}, False),
  ("3-3 jeans with white rag (lint)", T(["rag_grey", "rag_blue", "rag_white", "jacket_white", "jeans_lightwash"]), {("COLOR_LINT", "minor")}, False),
  ("4-1 loose sock", T(["sock_white", "tee_white"]), {("SMALL_LOOSE", "major")}, False),
  ("4-2 underwear in dirty load", T(["rag_grey", "undies_black"]), {("HYG_DIRTY_WITH_DARK", "major"), ("SMALL_LOOSE", "major")}, False),
@@ -799,32 +858,29 @@ DRYER_CASES = [
  ("5-2 unopened bag with the beanie", T(["jeans_blue"], [["beanie_navy", "sock_black", "sock_black"]]), {("DRY_NO_TUMBLE", "fatal")}, []),
  ("5-2 socks loose in the dryer", T(["jeans_blue", "sock_black", "sock_black"]), {("DRY_SMALL_LOOSE", "major")}, []),
  ("socks bagged in the dryer", T(["jeans_blue"], [["sock_black", "sock_black"]]), set(), []),
- ("5-1 both washes in one run (heavy)", T(["hoodie_white", "towel_white", "towel_pastel", "tee_white", "tee_mint",
-                                          "jeans_blue", "hoodie_navy", "towel_navy", "tee_black", "tee_grey"]), set(), []),
- ("6-3 puffer alone: exactly a third", T(["puffer_navy"]), set(), []),
+ ("5-1 both washes in one run (heavy)", T(["hoodie_white", "towel_white", "towel_pastel", "tee_white",
+                                          "jeans_blue", "hoodie_navy", "towel_navy", "tee_black"]), set(), []),
+ ("6-3 puffer alone: just under a third", T(["puffer_navy"]), set(), []),
  ("6-3 puffer with the navy jacket (heavy)", T(["puffer_navy", "jacket_navy"]), set(), []),
  ("polyester only: quick base", T(["sport_tee_black", "sport_tee_white", "fleece_navy"]), set(), []),
- ("packed: 161.6 wet comes out damp", T(["jeans_blue"] * 4 + ["hoodie_navy"] * 4 + ["towel_navy"] * 2), set(), []),
+ ("packed: 147.2 wet comes out damp", T(["jeans_blue"] * 4 + ["hoodie_navy"] * 4 + ["towel_navy"]), set(), []),
  ("over full is illegal", T(["duvet_white"] * 5), set(), ["DRYER_CAPACITY"]),
  ("three bags", T(["tee_white"], [["sock_white"], ["sock_white"], ["sock_white"]]), set(), ["BAG_COUNT"]),
  ("empty dryer", T([]), set(), ["EMPTY_LOAD"]),
 ]
-DRYER_COST_CASES = [(0, "quick"), (580, "slow"), (800, "slow"), (801, "slow"), (1156, "slow"), (1600, "normal"),
-                    (1601, "normal"), (2400, "quick")]
-DRYER_ZONE_CASES = [(800, "good"), (801, "heavy"), (1600, "heavy"), (1601, "packed"), (2400, "packed"), (2401, "over")]
+DRYER_COST_CASES = [(0, "quick"), (530, "slow"), (533, "slow"), (534, "slow"), (1056, "slow"), (1067, "normal"),
+                    (1068, "normal"), (1600, "quick")]
+DRYER_ZONE_CASES = [(533, "good"), (534, "heavy"), (1067, "heavy"), (1068, "packed"), (1600, "packed"), (1601, "over")]
 RACK_SPOT_CASES = [("tee_white", 1), ("sheet_white", 2), ("puffer_navy", 2), ("sock_black", 0), ("beanie_navy", 0),
                    ("sweater_wool_grey", 1), ("towel_navy", 1)]
 
 # An inline level for the packed-dryer replay fixture (not one of the 18): two dark washes dried together is
-# packed (damp); one towel then goes to the rack and the rest is dried again (heavy).
+# packed (damp); one hoodie then goes to the rack and the rest is dried again (heavy).
+_PACKED_WASH = ["jeans_blue", "jeans_blue", "hoodie_navy", "tee_black", "tee_black"]
 PACKED_LEVEL = dict(id="x-packed", tutorial=5, seed=19990, m10=14, m=1.4, card=None, small=False,
-                    loads=[L(["jeans_blue", "jeans_blue", "hoodie_navy", "hoodie_navy", "towel_navy"]),
-                           L(["jeans_blue", "jeans_blue", "hoodie_navy", "hoodie_navy", "towel_navy"])],
-                    winter=dict(rack=True, washes=[
-                        Wash(L(["jeans_blue", "jeans_blue", "hoodie_navy", "hoodie_navy", "towel_navy"]),
-                             L(["jeans_blue", "jeans_blue", "hoodie_navy", "hoodie_navy", "towel_navy"])),
-                        Wash(L(["jeans_blue", "jeans_blue", "hoodie_navy", "hoodie_navy", "towel_navy"]),
-                             L(["jeans_blue", "jeans_blue", "hoodie_navy", "hoodie_navy", "towel_navy"]))]))
+                    loads=[L(_PACKED_WASH), L(_PACKED_WASH)],
+                    winter=dict(rack=True, washes=[Wash(L(_PACKED_WASH), L(_PACKED_WASH)),
+                                                   Wash(L(_PACKED_WASH), L(_PACKED_WASH))]))
 PACKED_LEVEL["parSeconds"] = par_of(PACKED_LEVEL)[3]
 
 # Mistake runs: (name, level, rack plan per wash (def ids; the rest goes to the dryer), shake?, expected violations)
@@ -836,12 +892,12 @@ WINTER_MISTAKES = [
 ]
 
 def packed_events():
-    """Wash twice, hold both in the dryer, dry once (packed, damp), hang a towel, dry again (heavy), finish."""
+    """Wash twice, hold both in the dryer, dry once (packed, damp), hang a hoodie, dry again (heavy), finish."""
     ids = instance_ids(PACKED_LEVEL)
-    # instance order is jeans#1..4, hoodie#1..4, towel#1..2; split each wash by def
+    # instance order is jeans#1..4, hoodie#1..2, tee#1..4; split each wash by def
     by = lambda d: [i for i in ids if base(i) == d]
-    w1 = by("jeans_blue")[:2] + by("hoodie_navy")[:2] + by("towel_navy")[:1]
-    w2 = by("jeans_blue")[2:] + by("hoodie_navy")[2:] + by("towel_navy")[1:]
+    w1 = by("jeans_blue")[:2] + by("hoodie_navy")[:1] + by("tee_black")[:2]
+    w2 = by("jeans_blue")[2:] + by("hoodie_navy")[1:] + by("tee_black")[2:]
     ev, t = [], 0
     def emit(**e): ev.append(dict(t=t, **e))
     for w in (w1, w2):
@@ -853,7 +909,7 @@ def packed_events():
             t += 500; emit(type="place", item=i, to="dryer")
     t += 500; d = dryer_eval(L(w1 + w2)); emit(type="startDryer", dryerCostMs=d["costMs"]); done = t + d["costMs"]
     t += 500; emit(type="unload", machine="dryer", waitMs=max(0, done - t)); t += max(0, done - t)
-    towel = by("towel_navy")[0]
+    towel = by("hoodie_navy")[0]   # the item hung to make room (a hoodie; slow on the rack)
     t += 500; emit(type="place", item=towel, to="rack")
     rest = [i for i in w1 + w2 if i != towel]
     t += 500; d2 = dryer_eval(L(rest)); emit(type="startDryer", dryerCostMs=d2["costMs"])
@@ -966,7 +1022,7 @@ def main():
         if not good: fail(name)
     for wt, z in DRYER_ZONE_CASES:
         if dryer_zone(wt) != z: fail(f"dryer_zone({wt}) != {z}")
-    if dryer_cost_ms(580, "slow") != 14900 or dryer_cost_ms(1156, "slow") != 30240: fail("GDD 9.5 dryer cost examples")
+    if dryer_cost_ms(530, "slow") != 14650 or dryer_cost_ms(1056, "slow") != 35585: fail("GDD 9.5 dryer cost examples")
     for i, sp in RACK_SPOT_CASES:
         if rack_spots(i) != sp: fail(f"rack_spots({i}) != {sp}")
     r = winter_replay(PACKED_LEVEL, packed_events())
@@ -978,6 +1034,14 @@ def main():
         good = sorted(set(map(tuple, r["violations"]))) == sorted(want)
         print(f"  {'ok ' if good else 'BAD'} mistake run {name}: {r['stars']} stars {r['violations']}")
         if not good: fail(name)
+
+    print("\n=== PARALLEL WASHER (round 2: 4-1 to 4-3) ===")
+    for lid in PARALLEL:
+        lv = LEVELS[lid]
+        r = winter_replay(lv, parallel_plan_events(lv))
+        print(f"  {lid}: par plan with overlap at 0.7 s/action: {r['totalTimeMs']}ms (par {lv['parSeconds']}s), {r['stars']} stars, violations {r['violations']}")
+        if r["stars"] != 3: fail(f"{lid} parallel par plan does not earn 3 stars")
+        if r["loads"] != len(lv["loads"]): fail(f"{lid} parallel plan wash count")
 
     print("\n=== RNG self-check ===")
     # known-answer vectors, cross-checked against the JS reference when node is available
@@ -999,6 +1063,7 @@ def level_json(lv):
     winter = lv.get("winter")
     flags = {"showFillRing": lv["tutorial"] >= 2, "smallItemLoss": lv["small"]}
     if winter: flags.update(dryer=True, rack=winter["rack"])
+    if lv.get("parallel"): flags["parallel"] = True
     sol = []
     for k, ld in enumerate(lv["loads"]):
         s = {"items": ld["items"], "bags": ld["bags"]}
@@ -1020,7 +1085,8 @@ def export():
         x = it(i)
         items.append({"id": i, "name": x["name"], "weight": x["W"], "bulk": x["B"], "swell": x["swell"], "tier": x["tier"],
                       "bleeds": x["bleeds"], "hygiene": x["hygiene"], "small": x["small"], "shedder": x["shedder"],
-                      "tumble": x["tumble"], "handWash": x["handWash"], "wrinkles": x["wrinkles"], "dryTime": x["dryTime"]})
+                      "tumble": x["tumble"], "handWash": x["handWash"], "wrinkles": x["wrinkles"], "dryTime": x["dryTime"],
+                      "dryerOnly": x["dryerOnly"]})
     json.dump({"schema": 1, "items": items}, open(os.path.join(d, "items.json"), "w"), indent=2)
 
     lvs = [level_json(lv) for lv in LEVELS.values()]
@@ -1081,6 +1147,8 @@ def export():
     for name, lid, rack, shake, _ in WINTER_MISTAKES:
         m = with_rack(LEVELS[lid], rack, shake)
         runs.append({"name": name, "levelId": lid, "events": plan_events(m)})
+    runs += [{"name": f"{lid} parallel washer: par plan with overlap at 0.7 s per action", "levelId": lid,
+              "events": parallel_plan_events(LEVELS[lid])} for lid in PARALLEL]
     for r in runs: r["expect"] = winter_replay(LEVELS[r["levelId"]], r["events"])
     runs.append({"name": "packed dryer run comes out damp, then dries again", "level": level_json(PACKED_LEVEL),
                  "events": packed_events(), "expect": winter_replay(PACKED_LEVEL, packed_events())})

@@ -104,7 +104,36 @@ interface Props {
   wet?: boolean;
 }
 
-/** Care-label badges (GDD 5.4): a cream tag with the no-tumble-dry or hand-wash symbol, top right. */
+/**
+ * The standard care-label symbols (ISO 3758) in a 24 x 24 box, black on a white tag like a real label:
+ * do not tumble dry is the tumble-dry square with its circle, crossed out corner to corner;
+ * hand wash is the wash tub with its water line and a hand reaching in (GDD 5.4).
+ */
+export function CareSymbol({ kind }: { kind: 'noTumble' | 'handWash' }) {
+  return (
+    <g fill="none" stroke={ui.outline} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="0.75" y="0.75" width="22.5" height="22.5" rx="3" fill="#FFFFFF" strokeWidth="1.5" />
+      {kind === 'noTumble'
+        ? (
+          <>
+            <rect x="5" y="5" width="14" height="14" strokeWidth="1.8" />
+            <circle cx="12" cy="12" r="5" strokeWidth="1.8" />
+            <path d="M3.5 3.5 L20.5 20.5 M20.5 3.5 L3.5 20.5" strokeWidth="2" />
+          </>
+        )
+        : (
+          <>
+            <path d="M3 11 L5.5 20 L18.5 20 L21 11" strokeWidth="1.8" />
+            <path d="M3 11 q1.5 -1.5 3 0 t3 0 t3 0 t3 0 t3 0 t3 0" strokeWidth="1.5" />
+            <path d="M9.5 3 L9.5 8 Q8.5 9 9 11 L10.5 15 L14 15 L15 11 Q15.5 9 14.5 8 L14.5 3" fill="#FFFFFF" strokeWidth="1.5" />
+            <path d="M11.5 11 L11.5 14.5 M13 11 L13 14.5" strokeWidth="1" />
+          </>
+        )}
+    </g>
+  );
+}
+
+/** Care-label badges (GDD 5.4): the standard no-tumble-dry and hand-wash symbols, top right, inside the sprite. */
 function CareLabels({ def }: { def: ItemDef }) {
   const tags: ('noTumble' | 'handWash')[] = [];
   if (def.tumble === 'no') tags.push('noTumble');
@@ -112,22 +141,8 @@ function CareLabels({ def }: { def: ItemDef }) {
   return (
     <g className="care-labels">
       {tags.map((tag, i) => (
-        <g key={tag} transform={`translate(34 ${i * 13})`}>
-          <rect x="0" y="0" width="13" height="12" rx="2" fill={ui.cream} stroke={ui.outline} strokeWidth="1" />
-          {tag === 'noTumble'
-            ? (
-              <g fill="none" stroke={ui.outline} strokeWidth="1">
-                <rect x="2.5" y="2" width="8" height="8" />
-                <circle cx="6.5" cy="6" r="2.6" />
-                <path d="M1.5 1 L11.5 11 M11.5 1 L1.5 11" strokeWidth="1.2" />
-              </g>
-            )
-            : (
-              <g fill="none" stroke={ui.outline} strokeWidth="1" strokeLinejoin="round">
-                <path d="M2 5 L11 5 L9.5 10 L3.5 10 Z" />
-                <path d="M5 5 L5 2.5 Q6.5 1 8 2.5 L8 5" />
-              </g>
-            )}
+        <g key={tag} transform={`translate(31 ${i * 17}) scale(${17 / 24})`}>
+          <CareSymbol kind={tag} />
         </g>
       ))}
     </g>
@@ -146,9 +161,9 @@ export function ItemSprite({ def, size, outcome, className, wet }: Props) {
   const shrunk = outcome?.shape === 'shrunk';
   const texture = outcome?.texture ?? 'none';
 
-  // A lost sock or underwear leaves only an empty peg (drawn by the clothesline); the sock's
-  // partner stays on the line (GDD 11, 13.6).
-  if (lost && (kind === 'undies' || kind === 'sock')) {
+  // A lost small item (sock, underwear, beanie, tights) leaves only an empty peg (drawn by the
+  // clothesline); a sock's partner stays on the line (GDD 11, 13.6).
+  if (lost && def.small) {
     return <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="item-sprite" />;
   }
   const body = BODY[kind];

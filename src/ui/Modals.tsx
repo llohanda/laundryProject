@@ -26,6 +26,11 @@ export function rulebookPages(seenCards: readonly string[]) {
     .map((p) => ({ ...p, lines: p.lines.filter((l) => seen.has(l.unlockedBy)) }));
 }
 
+/** Every card id the rulebook unlocks on: debug mode shows the whole rulebook (GDD 17). */
+export function allRuleIds(): string[] {
+  return [...new Set(content.rulebook.flatMap((p) => [p.unlockedBy, ...p.lines.map((l) => l.unlockedBy)]))];
+}
+
 export function RulebookModal({ seenCards, onClose }: { seenCards: readonly string[]; onClose(): void }) {
   const pages = rulebookPages(seenCards);
   const [index, setIndex] = useState(pages.length - 1);

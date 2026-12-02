@@ -765,7 +765,7 @@
         }
       ],
       "par": {
-        "seconds": 127,
+        "seconds": 126,
         "multiplierTenths": 13,
         "minLoads": 4,
         "solution": [
@@ -819,7 +819,8 @@
       "bagsReusable": true,
       "flags": {
         "showFillRing": true,
-        "smallItemLoss": true
+        "smallItemLoss": true,
+        "parallel": true
       },
       "tutorialCard": "t4_bags",
       "items": [
@@ -903,7 +904,8 @@
       "bagsReusable": true,
       "flags": {
         "showFillRing": true,
-        "smallItemLoss": true
+        "smallItemLoss": true,
+        "parallel": true
       },
       "tutorialCard": null,
       "items": [
@@ -1037,7 +1039,8 @@
       "bagsReusable": true,
       "flags": {
         "showFillRing": true,
-        "smallItemLoss": true
+        "smallItemLoss": true,
+        "parallel": true
       },
       "tutorialCard": null,
       "items": [
@@ -1119,7 +1122,7 @@
         }
       ],
       "par": {
-        "seconds": 140,
+        "seconds": 139,
         "multiplierTenths": 12,
         "minLoads": 4,
         "solution": [
@@ -1211,10 +1214,6 @@
           "count": 1
         },
         {
-          "id": "tee_mint",
-          "count": 1
-        },
-        {
           "id": "jeans_blue",
           "count": 1
         },
@@ -1229,14 +1228,10 @@
         {
           "id": "tee_black",
           "count": 1
-        },
-        {
-          "id": "tee_grey",
-          "count": 1
         }
       ],
       "par": {
-        "seconds": 119,
+        "seconds": 105,
         "multiplierTenths": 16,
         "minLoads": 2,
         "solution": [
@@ -1245,8 +1240,7 @@
               "hoodie_white",
               "towel_white",
               "towel_pastel",
-              "tee_white",
-              "tee_mint"
+              "tee_white"
             ],
             "bags": [],
             "dryer": {
@@ -1254,8 +1248,7 @@
                 "hoodie_white",
                 "towel_white",
                 "towel_pastel",
-                "tee_white",
-                "tee_mint"
+                "tee_white"
               ],
               "bags": []
             },
@@ -1266,8 +1259,7 @@
               "jeans_blue",
               "hoodie_navy",
               "towel_navy",
-              "tee_black",
-              "tee_grey"
+              "tee_black"
             ],
             "bags": [],
             "dryer": {
@@ -1275,8 +1267,7 @@
                 "jeans_blue",
                 "hoodie_navy",
                 "towel_navy",
-                "tee_black",
-                "tee_grey"
+                "tee_black"
               ],
               "bags": []
             },
@@ -1749,7 +1740,6 @@
             "dryer": {
               "items": [
                 "sheet_white",
-                "tee_white",
                 "towel_pastel"
               ],
               "bags": [
@@ -1761,7 +1751,8 @@
               ]
             },
             "rack": [
-              "sport_tee_white"
+              "sport_tee_white",
+              "tee_white"
             ]
           }
         ]
@@ -1818,6 +1809,10 @@
           "count": 1
         },
         {
+          "id": "jacket_navy",
+          "count": 1
+        },
+        {
           "id": "leggings_black",
           "count": 1
         },
@@ -1851,10 +1846,6 @@
         },
         {
           "id": "puffer_navy",
-          "count": 1
-        },
-        {
-          "id": "jacket_navy",
           "count": 1
         }
       ],
@@ -1902,6 +1893,7 @@
               "flannel_red",
               "jeans_blue",
               "towel_navy",
+              "jacket_navy",
               "leggings_black",
               "sport_tee_black"
             ],
@@ -1916,7 +1908,7 @@
               "items": [
                 "jeans_blue",
                 "towel_navy",
-                "flannel_red"
+                "jacket_navy"
               ],
               "bags": [
                 [
@@ -1928,7 +1920,8 @@
             "rack": [
               "leggings_black",
               "sport_tee_black",
-              "beanie_navy"
+              "beanie_navy",
+              "flannel_red"
             ]
           },
           {
@@ -1952,8 +1945,7 @@
           },
           {
             "items": [
-              "puffer_navy",
-              "jacket_navy"
+              "puffer_navy"
             ],
             "bags": [],
             "dryer": {
@@ -1962,9 +1954,7 @@
               ],
               "bags": []
             },
-            "rack": [
-              "jacket_navy"
-            ]
+            "rack": []
           }
         ]
       }
